@@ -175,7 +175,7 @@ test("responsive navigation preserves readable controls instead of shrinking the
 
 test("the 3D renderer uses a lower pixel ratio on compact screens and pauses hidden tabs", () => {
   assert.ok(app.includes("matches?1.2:1.55"));
-  assert.ok(app.includes("if(document.hidden)return"));
+  assert.ok(app.includes("active:()=>!isOverlayOpen&&!document.hidden"), "the shared scheduler must pause the solar scene when hidden or covered");
   assert.ok(app.includes("document.addEventListener('visibilitychange'"));
 });
 
@@ -378,8 +378,8 @@ test("Cosmic Discovery includes logarithmic scale steps and a persistent local f
   assert.ok(html.includes('id="favoritesList"'));
   assert.ok(html.includes('id="discoverFavorites"'));
   assert.ok(app.includes("const scaleProfiles=["));
-  assert.ok(app.includes("localStorage.getItem(favoriteKey)"));
-  assert.ok(app.includes("localStorage.setItem(favoriteKey"));
+  assert.ok(app.includes("createObservatoryStore()"), "field log persistence goes through the Personal Observatory store");
+  assert.ok(!app.includes("localStorage.setItem(favoriteKey"), "no ad hoc field-log storage remains in main.js");
   assert.ok(app.includes("function saveFieldNote"));
   assert.ok(styles.includes(".scale-explorer"));
   assert.ok(styles.includes(".favorite-item"));
