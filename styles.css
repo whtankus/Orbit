@@ -2192,3 +2192,912 @@ body.is-hovering-celestial #space canvas{filter:saturate(1.18) contrast(1.06)}
 .celestial-hover.visible{transform:translateY(0) scale(1)}.celestial-hover strong{font-size:12px;letter-spacing:.16em}.celestial-hover span{font-size:9px;letter-spacing:.035em}
 :where(button,a,[role=button],input[type=range],select):focus-visible{outline:2px solid #9edcff;outline-offset:4px;box-shadow:0 0 0 5px #9edcff20}
 @media(hover:none),(prefers-reduced-motion:reduce){.celestial-hover{display:none}}
+
+
+/* ==========================================================================
+   ORBIT 5.0 — CINEMATIC SPACE OBSERVATORY DESIGN SYSTEM
+   ========================================================================== */
+:root {
+  --orbit-bg: #050914;
+  --orbit-bg-2: #0B1424;
+  --orbit-card: #101C30;
+  --orbit-accent: #76D7FF;
+  --orbit-accent-2: #9A8CFF;
+  --orbit-text: #EAF3FF;
+  --orbit-text-2: #8497B2;
+  --orbit-border: rgba(132, 151, 178, 0.18);
+  --orbit-border-accent: rgba(118, 215, 255, 0.36);
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --bg: var(--orbit-bg);
+  --ink: var(--orbit-text);
+  --muted: var(--orbit-text-2);
+  --cyan: var(--orbit-accent);
+  --mono: var(--font-mono);
+  --sans: var(--font-sans);
+}
+
+body {
+  background: var(--orbit-bg);
+  color: var(--orbit-text);
+  font-family: var(--font-sans);
+}
+
+h1, h2, h3, h4, .brand-name, .page-title, .landing-title, .planet-title {
+  font-family: var(--font-display);
+}
+
+/* Refined Header & Navigation */
+.top {
+  height: 72px;
+  padding: 0 clamp(16px, 3vw, 36px);
+  background: rgba(5, 9, 20, 0.88);
+  border-bottom: 1px solid var(--orbit-border);
+  backdrop-filter: blur(12px);
+}
+.brand {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand-name {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  color: var(--orbit-text);
+}
+.brand-sub {
+  font: 500 9px var(--font-mono);
+  letter-spacing: 0.18em;
+  color: var(--orbit-text-2);
+}
+.mark {
+  border-color: var(--orbit-border-accent);
+  box-shadow: none;
+}
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.nav-tab {
+  font: 500 10.5px var(--font-mono);
+  letter-spacing: 0.08em;
+  color: var(--orbit-text-2);
+  padding: 8px 11px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+.nav-tab:hover {
+  color: var(--orbit-text);
+  background: rgba(16, 28, 48, 0.72);
+  border-color: var(--orbit-border);
+}
+.nav-tab.active {
+  color: var(--orbit-accent);
+  background: var(--orbit-card);
+  border-color: var(--orbit-border-accent);
+  box-shadow: none;
+}
+.nav-tab.active:before {
+  content: none;
+}
+.top-btn, .tool-btn {
+  background: var(--orbit-bg-2);
+  border: 1px solid var(--orbit-border);
+  color: var(--orbit-text);
+  border-radius: 8px;
+  font: 500 10px var(--font-mono);
+  letter-spacing: 0.08em;
+  transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+}
+.top-btn:hover, .tool-btn:hover {
+  border-color: var(--orbit-accent);
+  background: var(--orbit-card);
+  color: var(--orbit-text);
+}
+.tool-btn.active, .tool-btn.advanced {
+  border-color: var(--orbit-border-accent);
+  background: rgba(118, 215, 255, 0.12);
+  color: var(--orbit-accent);
+  box-shadow: none;
+}
+
+/* Landing Experience */
+.landing-screen {
+  position: fixed;
+  inset: 72px 0 0 0;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  padding: clamp(24px, 5vw, 72px);
+  background:
+    radial-gradient(ellipse at 72% 48%, rgba(11, 20, 36, 0.22) 0%, rgba(5, 9, 20, 0.78) 62%, rgba(5, 9, 20, 0.94) 100%);
+  pointer-events: auto;
+  opacity: 1;
+  transition: opacity 0.55s cubic-bezier(0.2, 0.75, 0.25, 1), visibility 0.55s;
+}
+body:not(.landing-active) .landing-screen {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+body.landing-active .hero,
+body.landing-active .panel,
+body.landing-active .panel-reopen-btn,
+body.landing-active .bottom,
+body.landing-active .astro-timebar,
+body.landing-active .hint,
+body.landing-active .corner,
+body.landing-active .mobile-note {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.landing-content {
+  max-width: 640px;
+}
+.landing-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font: 500 11px var(--font-mono);
+  letter-spacing: 0.18em;
+  color: var(--orbit-accent);
+  margin-bottom: 18px;
+}
+.landing-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--orbit-accent);
+}
+.landing-title {
+  margin: 0 0 18px;
+  font-size: clamp(38px, 5.6vw, 68px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  color: var(--orbit-text);
+}
+.landing-lead {
+  margin: 0 0 28px;
+  max-width: 540px;
+  font: 400 16px/1.65 var(--font-sans);
+  color: var(--orbit-text-2);
+}
+.landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.landing-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 26px;
+  border-radius: 10px;
+  border: 1px solid var(--orbit-accent);
+  background: var(--orbit-accent);
+  color: #050914;
+  font: 600 12px var(--font-mono);
+  letter-spacing: 0.12em;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+.landing-cta:hover {
+  background: #9ae4ff;
+  transform: translateY(-1px);
+}
+.landing-secondary {
+  padding: 15px 22px;
+  border-radius: 10px;
+  border: 1px solid var(--orbit-border);
+  background: rgba(16, 28, 48, 0.85);
+  color: var(--orbit-text);
+  font: 500 12px var(--font-mono);
+  letter-spacing: 0.1em;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.landing-secondary:hover {
+  border-color: var(--orbit-accent);
+  background: var(--orbit-card);
+}
+.landing-quick-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 32px;
+}
+.landing-quick-nav button {
+  padding: 8px 13px;
+  border-radius: 999px;
+  border: 1px solid var(--orbit-border);
+  background: rgba(11, 20, 36, 0.8);
+  color: var(--orbit-text-2);
+  font: 500 12px var(--font-sans);
+  transition: color 0.18s ease, border-color 0.18s ease;
+}
+.landing-quick-nav button:hover {
+  color: var(--orbit-text);
+  border-color: var(--orbit-accent-2);
+}
+.landing-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 22px;
+  border-top: 1px solid var(--orbit-border);
+}
+.landing-metric strong {
+  display: block;
+  font: 600 16px var(--font-mono);
+  color: var(--orbit-text);
+}
+.landing-metric span {
+  display: block;
+  margin-top: 4px;
+  font: 500 9.5px var(--font-mono);
+  letter-spacing: 0.1em;
+  color: var(--orbit-text-2);
+}
+
+/* Solar System HUD & Restored Planet Information Panel */
+body:not(.orbit-light) .panel {
+  display: block !important;
+  background: rgba(16, 28, 48, 0.94);
+  border: 1px solid var(--orbit-border);
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(12px);
+  width: 310px;
+  top: 96px;
+  max-height: calc(100vh - 220px);
+}
+body.orbit-light .panel {
+  display: block !important;
+}
+body.panel-collapsed .panel {
+  display: none !important;
+}
+.panel-reopen-btn {
+  display: none;
+  position: fixed;
+  right: clamp(16px, 3vw, 36px);
+  top: 96px;
+  z-index: 4;
+  pointer-events: auto;
+}
+body.panel-collapsed:not(.landing-active) .panel-reopen-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ui.page-mode .panel-reopen-btn {
+  display: none !important;
+}
+.panel-head-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.panel-collapse-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid var(--orbit-border);
+  background: var(--orbit-bg-2);
+  color: var(--orbit-text-2);
+  font-size: 11px;
+  display: grid;
+  place-items: center;
+}
+.panel-collapse-btn:hover {
+  color: var(--orbit-text);
+  border-color: var(--orbit-accent);
+}
+.panel-desc {
+  font: 400 12.5px/1.6 var(--font-sans);
+  color: var(--orbit-text-2);
+}
+.stat {
+  background: var(--orbit-bg-2);
+  border: 1px solid var(--orbit-border);
+  border-radius: 8px;
+}
+.stat small {
+  font-family: var(--font-mono);
+  color: var(--orbit-text-2);
+}
+.stat b {
+  font-family: var(--font-mono);
+  color: var(--orbit-text);
+  font-weight: 500;
+}
+.fact {
+  border-left: 2px solid var(--orbit-accent-2);
+  background: rgba(154, 140, 255, 0.08);
+  border-radius: 0 8px 8px 0;
+  font: 400 12px/1.6 var(--font-sans);
+  color: var(--orbit-text);
+}
+.fact strong {
+  color: var(--orbit-accent-2);
+  font-family: var(--font-mono);
+}
+.panel-actions {
+  margin-top: 12px;
+}
+.panel-actions .tool-btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.hero h1 {
+  font-family: var(--font-display);
+  color: var(--orbit-text);
+}
+.hero p {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  color: var(--orbit-text-2);
+}
+.astro-timebar, .body-strip, .controls {
+  background: rgba(11, 20, 36, 0.9);
+  border: 1px solid var(--orbit-border);
+}
+
+/* Page Overlays — Clean #050914 / #0B1424 / #101C30 Surfaces */
+body:not(.orbit-light) .page-overlay {
+  background: linear-gradient(180deg, #050914 0%, #0B1424 100%);
+  backdrop-filter: none;
+  inset: 72px 0 0;
+}
+.page-kicker {
+  font-family: var(--font-mono);
+  color: var(--orbit-accent);
+}
+.page-title {
+  font-family: var(--font-display);
+  color: var(--orbit-text);
+}
+.page-intro {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  color: var(--orbit-text-2);
+}
+.page-close {
+  border: 1px solid var(--orbit-border-accent);
+  background: var(--orbit-card);
+  color: var(--orbit-accent);
+  border-radius: 8px;
+  font-family: var(--font-mono);
+}
+.page-close:hover {
+  background: rgba(118, 215, 255, 0.16);
+}
+
+/* Unified Card Surfaces */
+body:not(.orbit-light) .history-stage,
+body:not(.orbit-light) .history-info,
+body:not(.orbit-light) .sky-frame,
+body:not(.orbit-light) .sky-info,
+body:not(.orbit-light) .research-card,
+body:not(.orbit-light) .discover-card,
+body:not(.orbit-light) .event-card,
+body:not(.orbit-light) .black-hole-lab,
+body:not(.orbit-light) .scale-explorer,
+body:not(.orbit-light) .favorites-section,
+body:not(.orbit-light) .mission-detail,
+body:not(.orbit-light) .mission-select,
+body:not(.orbit-light) .compare-world-card,
+body:not(.orbit-light) .compare-metrics-wrap {
+  background: var(--orbit-card);
+  border: 1px solid var(--orbit-border);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+}
+
+/* Research Library Search & Filter Controls */
+.research-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 22px;
+}
+.research-search {
+  flex: 1 1 280px;
+  padding: 12px 15px;
+  border-radius: 10px;
+  border: 1px solid var(--orbit-border);
+  background: var(--orbit-bg-2);
+  color: var(--orbit-text);
+  font: 400 14px var(--font-sans);
+  outline: none;
+}
+.research-search:focus {
+  border-color: var(--orbit-accent);
+}
+.research-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.research-filter {
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--orbit-border);
+  background: var(--orbit-bg-2);
+  color: var(--orbit-text-2);
+  font: 500 10px var(--font-mono);
+  letter-spacing: 0.08em;
+}
+.research-filter:hover {
+  color: var(--orbit-text);
+  border-color: var(--orbit-accent);
+}
+.research-filter.active {
+  background: rgba(118, 215, 255, 0.14);
+  border-color: var(--orbit-accent);
+  color: var(--orbit-accent);
+}
+.research-empty {
+  margin: 24px 0;
+  padding: 20px;
+  border-radius: 10px;
+  border: 1px dashed var(--orbit-border);
+  color: var(--orbit-text-2);
+  font: 400 14px var(--font-sans);
+  text-align: center;
+}
+.research-card p {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  color: var(--orbit-text-2);
+}
+
+/* Sound Studio Popover */
+body:not(.orbit-light) .sound-mixer {
+  background: var(--orbit-card);
+  border: 1px solid var(--orbit-border-accent);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+}
+
+/* Responsive Landing & Mobile Polish */
+@media (max-width: 900px) {
+  .landing-screen {
+    inset: 72px 0 0 0;
+    align-items: flex-start;
+    overflow-y: auto;
+  }
+  .landing-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  body:not(.orbit-light) .panel {
+    width: 270px;
+    top: auto;
+    bottom: 132px;
+    max-height: 40vh;
+  }
+}
+@media (max-width: 600px) {
+  .landing-screen {
+    inset: 62px 0 0 0;
+    padding: 22px 16px 36px;
+  }
+  .landing-title {
+    font-size: 34px;
+  }
+  .landing-lead {
+    font-size: 14px;
+  }
+  .landing-cta, .landing-secondary {
+    width: 100%;
+    justify-content: center;
+  }
+  .panel-reopen-btn {
+    top: 72px;
+    right: 12px;
+  }
+  body:not(.orbit-light) .panel {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    bottom: 118px;
+    max-height: 34vh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-screen, .landing-cta, .nav-tab, .top-btn, .tool-btn {
+    transition: none !important;
+  }
+}
+
+/* Visual QA Fixes: Research [hidden], Night Sky toolbar spacing, Mobile Header 2-row layout */
+.research-card[hidden],
+.research-empty[hidden] {
+  display: none !important;
+}
+#skyPage .sky-overlay-label {
+  position: static;
+  margin-bottom: 8px;
+  display: block;
+}
+#skyPage .sky-map-toolbar {
+  margin-top: 0;
+}
+@media (max-width: 1080px) {
+  .top {
+    height: auto;
+    min-height: 72px;
+    padding: 10px 16px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .top-right {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .main-nav {
+    order: 2;
+    width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+    margin: 0;
+  }
+  .main-nav::-webkit-scrollbar {
+    display: none;
+  }
+  .nav-tab {
+    flex: 0 0 auto;
+  }
+  .status {
+    display: none;
+  }
+  body:not(.orbit-light) .page-overlay,
+  .landing-screen {
+    inset: 106px 0 0 0;
+  }
+}
+@media (max-width: 600px) {
+  .top {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .top-btn {
+    padding: 7px 9px;
+    font-size: 9px;
+    min-height: 36px;
+  }
+  body:not(.orbit-light) .page-overlay,
+  .landing-screen {
+    inset: 98px 0 0 0;
+  }
+}
+
+/* ==========================================================================
+   ORBIT 5.1 — CINEMATIC STORYTELLING, MISSION CONTROL & MUSEUM ANIMATIONS
+   ========================================================================== */
+@keyframes orbitRiseIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes beaconPulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(118, 215, 255, 0.55);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.15);
+    box-shadow: 0 0 0 6px rgba(118, 215, 255, 0);
+  }
+}
+@keyframes orbitSlowSpin {
+  from { transform: translateY(-50%) rotate(0deg); }
+  to { transform: translateY(-50%) rotate(360deg); }
+}
+@keyframes panelRefresh {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes accretionTurn {
+  from { transform: rotate(calc(var(--bh-spin, 0.35) * 22deg)); }
+  to { transform: rotate(calc(var(--bh-spin, 0.35) * 22deg + 360deg)); }
+}
+
+/* Landing Screen Choreography + Orbital Telemetry Ring */
+.landing-screen::after {
+  content: "";
+  position: absolute;
+  right: max(-140px, -8vw);
+  top: 50%;
+  width: min(56vw, 680px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px dashed rgba(118, 215, 255, 0.14);
+  pointer-events: none;
+  animation: orbitSlowSpin 90s linear infinite;
+}
+.landing-dot,
+.status i {
+  animation: beaconPulse 2.4s ease-in-out infinite;
+}
+body.landing-active .landing-eyebrow { animation: orbitRiseIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both; }
+body.landing-active .landing-title { animation: orbitRiseIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both; }
+body.landing-active .landing-lead { animation: orbitRiseIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both; }
+body.landing-active .landing-actions { animation: orbitRiseIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.34s both; }
+body.landing-active .landing-quick-nav { animation: orbitRiseIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.42s both; }
+body.landing-active .landing-metrics { animation: orbitRiseIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.5s both; }
+
+/* HUD Entrance & Planet Panel Refresh */
+body:not(.landing-active) .panel,
+body:not(.landing-active) .hero,
+body:not(.landing-active) .astro-timebar,
+body:not(.landing-active) .bottom {
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.panel-body.panel-refresh {
+  animation: panelRefresh 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.planet-preview {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+.panel:hover .planet-preview {
+  transform: scale(1.06);
+}
+
+/* Digital Museum & Research Scroll-Reveal */
+.orbit-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+              transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms),
+              border-color 0.2s ease,
+              background-color 0.2s ease;
+}
+.orbit-reveal.orbit-in-view {
+  opacity: 1;
+  transform: translateY(0);
+}
+.research-card:hover,
+.event-card:hover,
+.deep-sky-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--orbit-border-accent);
+}
+.mission-detail.mission-fade {
+  animation: panelRefresh 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.compare-track i {
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.bh-disk {
+  animation: accretionTurn 28s linear infinite;
+}
+
+/* Mobile Header Row-1 Button Sizing Fix (prevents text clipping at 390px) */
+@media (max-width: 600px) {
+  .top-right {
+    gap: 5px;
+  }
+  .sound-wrap {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: nowrap;
+  }
+  .top-btn,
+  .command-launch {
+    width: auto !important;
+    min-width: max-content;
+    padding: 6px 8px !important;
+    font-size: 8.5px !important;
+    letter-spacing: 0.04em !important;
+    white-space: nowrap;
+  }
+  #themeToggleLabel,
+  #helpBtn {
+    display: none;
+  }
+  .theme-toggle {
+    padding: 6px 8px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-screen::after,
+  .landing-dot,
+  .status i,
+  .bh-disk,
+  .panel-body.panel-refresh,
+  .mission-detail.mission-fade,
+  body.landing-active .landing-eyebrow,
+  body.landing-active .landing-title,
+  body.landing-active .landing-lead,
+  body.landing-active .landing-actions,
+  body.landing-active .landing-quick-nav,
+  body.landing-active .landing-metrics {
+    animation: none !important;
+  }
+  .orbit-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .top {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 8px 12px;
+    gap: 6px;
+  }
+  .brand {
+    flex: 0 0 auto;
+    width: auto;
+  }
+  .top-right {
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+  }
+  .sound-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .sound-wrap::-webkit-scrollbar {
+    display: none;
+  }
+  .top-btn,
+  .command-launch {
+    height: auto !important;
+    min-height: 32px !important;
+    overflow: visible !important;
+    flex: 0 0 auto;
+  }
+  body:not(.orbit-light) .page-overlay,
+  .landing-screen {
+    inset: 126px 0 0 0;
+  }
+}
+
+.landing-content {
+  transform: translate3d(var(--px, 0px), var(--py, 0px), 0);
+  transition: transform 0.12s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-content {
+    transform: none !important;
+    transition: none !important;
+  }
+}
+
+@media (max-width: 600px) {
+  .top {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    height: auto !important;
+  }
+  .brand {
+    width: max-content !important;
+    max-width: 100%;
+    flex: 0 0 auto !important;
+  }
+  .top-right {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    width: 100% !important;
+  }
+  .command-launch::after,
+  .top-btn#soundToggle::after {
+    content: none !important;
+  }
+  .sound-mixer-toggle {
+    display: inline-flex !important;
+  }
+}
+
+/* ==========================================================================
+   ORBIT 6.0 — GLOBAL 3D TILT, MAGNETIC ACTIONS, DEPTH & ATMOSPHERE
+   ========================================================================== */
+:root {
+  --atmos-accent: #76D7FF;
+  --atmos-secondary: #9A8CFF;
+  --atmos-glow-x: 50%;
+}
+body:not(.orbit-light) .page-overlay {
+  background:
+    radial-gradient(ellipse 60% 35% at var(--atmos-glow-x, 50%) 0%, color-mix(in srgb, var(--atmos-accent) 9%, transparent), transparent 70%),
+    linear-gradient(180deg, #050914 0%, #0B1424 100%);
+  transition: background 0.5s ease;
+}
+[data-depth] {
+  transform: translate3d(0, var(--depth-y, 0px), 0);
+  will-change: transform;
+}
+.orbit-tilt-card {
+  transform-style: preserve-3d;
+  position: relative;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+}
+.orbit-tilt-card:hover {
+  transform: perspective(900px) rotateX(var(--tilt-rx, 0deg)) rotateY(var(--tilt-ry, 0deg)) translateY(-3px);
+}
+.orbit-tilt-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(118, 215, 255, 0.1), transparent 70%);
+  transition: opacity 0.22s ease;
+}
+.orbit-tilt-card:hover::after {
+  opacity: 1;
+}
+.orbit-magnetic {
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease;
+}
+.mixer-bars i {
+  transform-origin: bottom center;
+  transition: transform 0.08s linear;
+}
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  [data-depth],
+  .orbit-tilt-card,
+  .orbit-tilt-card:hover,
+  .orbit-magnetic {
+    transform: none !important;
+    transition: none !important;
+  }
+  .orbit-tilt-card::after {
+    display: none !important;
+  }
+}
+
+@media (max-width: 600px) {
+  html, body {
+    overflow-x: hidden !important;
+  }
+  .sound-mixer-toggle::after {
+    content: none !important;
+  }
+  body:not(.orbit-light) .page-overlay,
+  .landing-screen {
+    inset: 192px 0 0 0 !important;
+  }
+}

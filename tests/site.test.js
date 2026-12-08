@@ -300,8 +300,8 @@ test("planetary rendering uses high-detail globe geometry and mapped Earth night
 });
 
 
-test("the observatory defaults to the white theme and persists a dark-theme preference", () => {
-  assert.ok(html.includes('<body class="orbit-light">'));
+test("the observatory defaults to the dark theme and persists a light/dark theme preference", () => {
+  assert.ok(html.includes('class="orbit-dark landing-active"'));
   assert.ok(html.includes('id="themeToggle"'));
   assert.ok(app.includes("function applyOrbitTheme(theme,persist=false)"));
   assert.ok(app.includes("localStorage.setItem('orbit-theme'"));
@@ -410,4 +410,39 @@ test("mission explorer provides responsive and reduced-motion styling", () => {
   assert.match(styles, /\.mission-timeline/);
   assert.match(styles, /@media\(max-width:800px\)/);
   assert.match(styles, /@media\(prefers-reduced-motion:reduce\).*\.mission-select/s);
+});
+
+test("ORBIT 5.0 establishes the cinematic observatory design system, landing experience, and enhanced tools", () => {
+  assert.match(html, /Inter:wght@400;500;600;700/);
+  assert.match(html, /id="landingScreen"/);
+  assert.match(html, /id="exploreObservatoryBtn"/);
+  assert.match(html, /id="panelToggleBtn"/);
+  assert.match(html, /id="panelCompareBtn"/);
+  assert.match(html, /id="researchSearch"/);
+  assert.match(html, /data-mission="jwst"/);
+  assert.match(html, /data-mission="europaclipper"/);
+  assert.match(styles, /--orbit-bg: #050914/);
+  assert.match(styles, /--orbit-card: #101C30/);
+  assert.match(styles, /--orbit-accent: #76D7FF/);
+  assert.match(styles, /--orbit-accent-2: #9A8CFF/);
+  assert.match(app, /function dismissLanding\(/);
+  assert.match(app, /function filterResearchLibrary\(/);
+});
+
+test("unified animation system implements parallax, nebula drift, numerical transitions, scroll reveals and cleanup", () => {
+  const motion = readFileSync(new URL("../src/motion/orbit-motion.js", import.meta.url), "utf8");
+  assert.match(app, /createOrbitMotionEngine/);
+  assert.match(app, /function handleParallaxPointer/);
+  assert.match(app, /function animateMetricValue/);
+  assert.match(app, /nebulaGroup\.position\.set/);
+  assert.match(app, /audioAnalyser/);
+  assert.match(app, /window\.addEventListener\('pagehide'/);
+  assert.match(motion, /bindScrollContainers/);
+  assert.match(motion, /attachTiltCards/);
+  assert.match(motion, /attachMagneticButtons/);
+  assert.match(motion, /IntersectionObserver/);
+  assert.match(planetarium, /animateConstellationDraw/);
+  assert.match(styles, /@keyframes orbitRiseIn/);
+  assert.match(styles, /\.orbit-tilt-card/);
+  assert.match(styles, /prefers-reduced-motion: reduce/);
 });

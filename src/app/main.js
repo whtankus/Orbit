@@ -7,10 +7,13 @@ import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {calculatePlanetStates, heliocentricPosition, orbitalElementsAt, orbitalPath, observerEphemeris, EPHEMERIS_VALIDITY} from '../astronomy/index.js';
 import {createPlanetarium} from '../planetarium/planetarium.js';
+import {createOrbitMotionEngine} from '../motion/orbit-motion.js';
 const $=id=>document.getElementById(id);
+const motionEngine=createOrbitMotionEngine();
 function applyOrbitTheme(theme,persist=false){
- const light=theme!=='dark';
+ const light=theme==='light';
  document.body.classList.toggle('orbit-light',light);
+ document.body.classList.toggle('orbit-dark',!light);
  const button=$('themeToggle');
  if(button){
   const action=light?'dark':'light';
@@ -21,7 +24,7 @@ function applyOrbitTheme(theme,persist=false){
  }
  if(persist){try{localStorage.setItem('orbit-theme',light?'light':'dark')}catch(error){console.warn('Theme preference could not be saved.',error)}}
 }
-try{applyOrbitTheme(localStorage.getItem('orbit-theme')||'light')}catch(error){applyOrbitTheme('light')}
+try{applyOrbitTheme(localStorage.getItem('orbit-theme')||'dark')}catch(error){applyOrbitTheme('dark')}
 let simulationDate=new Date();
 let lastDateDisplayUpdate=0;
 const data={
@@ -46,8 +49,8 @@ $('space').appendChild(renderer.domElement);
 const composer=new EffectComposer(renderer);composer.addPass(new RenderPass(scene,camera));
 const bloomPass=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.62,.78,.74);
 composer.addPass(bloomPass);composer.addPass(new OutputPass());
-const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.045;controls.minDistance=8;controls.maxDistance=95;controls.maxPolarAngle=Math.PI*.48;controls.target.set(0,0,0);controls.autoRotate=false;controls.enablePan=true;
-scene.add(new THREE.AmbientLight(0x8092b7,.38));const sunLight=new THREE.PointLight(0xffe1b0,160,180,1.45);sunLight.position.set(0,0,0);scene.add(sunLight);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.045;controls.minDistance=8;controls.maxDistance=95;controls.maxPolarAngle=Math.PI*.48;controls.target.set(0,0,0);controls.autoRotate=document.body.classList.contains('landing-active');controls.autoRotateSpeed=.35;controls.enablePan=true;
+scene.add(new THREE.AmbientLight(0x8092b7,.38));scene.add(new THREE.HemisphereLight(0x9ecbff,0x0b1424,.28));const sunLight=new THREE.PointLight(0xffe1b0,160,180,1.45);sunLight.position.set(0,0,0);scene.add(sunLight);
 const loader=new THREE.TextureLoader();loader.crossOrigin='anonymous';const textures={};const planetObjects={};let selected='Earth',paused=false,showOrbits=true,showLabels=true,timeScale=1,elapsed=0;const raycaster=new THREE.Raycaster(),pointer=new THREE.Vector2();let hovered=null;
 // Deep star field: soft, antialiased stellar discs with a restrained near-field dust layer.
 function starSpriteTexture(){const canvas=document.createElement('canvas');canvas.width=canvas.height=64;const ctx=canvas.getContext('2d');const glow=ctx.createRadialGradient(32,32,0,32,32,31);glow.addColorStop(0,'rgba(255,255,255,1)');glow.addColorStop(.12,'rgba(225,240,255,.96)');glow.addColorStop(.34,'rgba(180,211,255,.34)');glow.addColorStop(1,'rgba(130,175,255,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,64,64);return new THREE.CanvasTexture(canvas)}
@@ -56,7 +59,15 @@ function starField(count,radius,size,opacity){const g=new THREE.BufferGeometry()
 const stars=starField(14500,190,.13,.94),dust=starField(4200,105,.065,.48);
 // Soft luminous nebula clouds made from layered transparent sprites.
 function glowTexture(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),g=x.createRadialGradient(128,128,4,128,128,128);g.addColorStop(0,'rgba(98,139,220,.16)');g.addColorStop(.28,'rgba(58,85,160,.09)');g.addColorStop(1,'rgba(15,30,75,0)');x.fillStyle=g;x.fillRect(0,0,256,256);return new THREE.CanvasTexture(c)}
-const nebulaMat=new THREE.SpriteMaterial({map:glowTexture(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});for(let i=0;i<8;i++){const s=new THREE.Sprite(nebulaMat.clone());s.position.set((Math.random()-.5)*90,(Math.random()-.5)*35,-38-Math.random()*25);s.scale.set(35+Math.random()*30,18+Math.random()*18,1);s.material.rotation=Math.random()*Math.PI;scene.add(s)}
+const nebulaMat=new THREE.SpriteMaterial({map:glowTexture(),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});const nebulaGroup=new THREE.Group();scene.add(nebulaGroup);const nebulaSprites=[];for(let i=0;i<8;i++){const s=new THREE.Sprite(nebulaMat.clone());s.position.set((Math.random()-.5)*90,(Math.random()-.5)*35,-38-Math.random()*25);s.scale.set(35+Math.random()*30,18+Math.random()*18,1);s.material.rotation=Math.random()*Math.PI;s.userData={baseX:s.position.x,baseY:s.position.y,phase:Math.random()*Math.PI*2,speed:.12+Math.random()*.15};nebulaGroup.add(s);nebulaSprites.push(s);}
+let targetParallaxX=0,targetParallaxY=0,parallaxX=0,parallaxY=0;
+const prefersReducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+function handleParallaxPointer(event){
+ if(prefersReducedMotion.matches||isOverlayOpen)return;
+ targetParallaxX=(event.clientX/Math.max(1,innerWidth)-.5)*2;
+ targetParallaxY=(event.clientY/Math.max(1,innerHeight)-.5)*2;
+}
+window.addEventListener('pointermove',handleParallaxPointer,{passive:true});
 // Sun: emissive mapped photosphere and multiple restrained corona layers.
 const sunGeo=new THREE.SphereGeometry(data.Sun.radius,96,96);const sunCanvas=document.createElement('canvas');sunCanvas.width=1024;sunCanvas.height=512;const sunCtx=sunCanvas.getContext('2d');const sunGradient=sunCtx.createLinearGradient(0,0,0,512);sunGradient.addColorStop(0,'#ffb34f');sunGradient.addColorStop(.5,'#fff0b0');sunGradient.addColorStop(1,'#e85a22');sunCtx.fillStyle=sunGradient;sunCtx.fillRect(0,0,1024,512);for(let i=0;i<850;i++){const x=Math.random()*1024,y=Math.random()*512,r=1+Math.random()*9;sunCtx.fillStyle='rgba(255,90,25,'+(Math.random()*.13)+')';sunCtx.beginPath();sunCtx.arc(x,y,r,0,Math.PI*2);sunCtx.fill()}const sunFallback=new THREE.CanvasTexture(sunCanvas);sunFallback.colorSpace=THREE.SRGBColorSpace;const sunMat=new THREE.MeshBasicMaterial({map:sunFallback,color:0xffffff});const sun=new THREE.Mesh(sunGeo,sunMat);scene.add(sun);function solarGlowTexture(){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d'),g=x.createRadialGradient(128,128,2,128,128,128);g.addColorStop(0,'rgba(255,248,218,.95)');g.addColorStop(.12,'rgba(255,207,126,.68)');g.addColorStop(.38,'rgba(255,143,62,.24)');g.addColorStop(1,'rgba(255,91,35,0)');x.fillStyle=g;x.fillRect(0,0,256,256);return new THREE.CanvasTexture(c)}
 const sunHalo=new THREE.Sprite(new THREE.SpriteMaterial({map:solarGlowTexture(),transparent:true,opacity:1.55,blending:THREE.AdditiveBlending,depthWrite:false}));sunHalo.scale.set(22,22,1);sun.add(sunHalo);
@@ -85,13 +96,21 @@ function updateOrbitPaths(date=simulationDate){
   o.orbit.geometry.dispose();o.orbit.geometry=new THREE.BufferGeometry().setFromPoints(points);
  }
 }
-function updateSelectedEphemerisStats(){
+function animateMetricValue(el,targetValue,formatter){
+ motionEngine.animateNumber(el,targetValue,formatter);
+}
+function updateSelectedEphemerisStats(animate=false){
  if(!$('distanceFromSun')||!$('orbitalSpeed'))return;
- if(selected==='Sun'){$('distanceFromSun').textContent='CENTER';$('orbitalSpeed').textContent='—';return;}
+ if(selected==='Sun'){$('distanceFromSun').textContent='CENTER';$('orbitalSpeed').textContent='—';delete $('distanceFromSun').dataset.numValue;delete $('orbitalSpeed').dataset.numValue;return;}
  const state=calculatePlanetStates(simulationDate)[selected];
  if(!state)return;
- $('distanceFromSun').textContent=state.distanceAU.toFixed(3)+' AU';
- $('orbitalSpeed').textContent=state.speedKmSec.toFixed(2)+' km/s';
+ if(animate){
+  animateMetricValue($('distanceFromSun'),state.distanceAU,v=>v.toFixed(3)+' AU');
+  animateMetricValue($('orbitalSpeed'),state.speedKmSec,v=>v.toFixed(2)+' km/s');
+ }else{
+  $('distanceFromSun').textContent=state.distanceAU.toFixed(3)+' AU';$('distanceFromSun').dataset.numValue=String(state.distanceAU);
+  $('orbitalSpeed').textContent=state.speedKmSec.toFixed(2)+' km/s';$('orbitalSpeed').dataset.numValue=String(state.speedKmSec);
+ }
 }
 function setSimulationDate(value,updateSky=true){
  const next=value instanceof Date?new Date(value.getTime()):new Date(value);
@@ -100,7 +119,7 @@ function setSimulationDate(value,updateSky=true){
  if(year<EPHEMERIS_VALIDITY.startYear||year>EPHEMERIS_VALIDITY.endYear){
   toast('JPL APPROXIMATE MODEL IS VALID FOR 1800–2050');return false;
  }
- simulationDate=next;updatePlanetPositions(simulationDate);updateOrbitPaths(simulationDate);updateSelectedEphemerisStats();
+ simulationDate=next;updatePlanetPositions(simulationDate);updateOrbitPaths(simulationDate);updateSelectedEphemerisStats(true);
  if($('simulationDate'))$('simulationDate').value=localDateValue(simulationDate);
  if($('simulationDateLabel'))$('simulationDateLabel').textContent=simulationDate.toLocaleString([], {dateStyle:'medium',timeStyle:'short'}).toUpperCase();
  if($('telemetryDate'))$('telemetryDate').textContent=simulationDate.getFullYear()+'-'+String(simulationDate.getMonth()+1).padStart(2,'0')+'-'+String(simulationDate.getDate()).padStart(2,'0');
@@ -212,8 +231,9 @@ const beltGeo=new THREE.BufferGeometry(),beltPos=new Float32Array(2600*3);for(le
 const labels={};for(const name of names.filter(n=>n!=='Sun')){const el=document.createElement('div');el.textContent=name.toUpperCase();el.style.cssText='position:fixed;z-index:2;pointer-events:none;font:8px DM Mono,monospace;letter-spacing:.14em;color:rgba(201,219,241,.78);text-shadow:0 2px 8px #000;white-space:nowrap;transform:translate(-50%,-50%);';document.body.appendChild(el);labels[name]=el;}
 function buildNav(){ $('bodyStrip').innerHTML=names.map((n,i)=>`<button class="body-btn ${n===selected?'active':''}" data-name="${n}">${n.toUpperCase()}</button>`).join('');$('bodyStrip').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>selectBody(b.dataset.name,true)));}
 function selectBody(name,focus=false){if(!data[name])return;selected=name;const d=data[name];$('index').textContent=String(names.indexOf(name)+1).padStart(2,'0')+' / 09';$('planetName').textContent=name;$('planetType').textContent=d.type;$('planetDesc').textContent=d.desc;$('diameter').textContent=d.diameter;$('year').textContent=d.year;$('day').textContent=d.day;$('moons').textContent=d.moons;$('fact').textContent=d.fact;
+const panelBody=document.querySelector('#celestialPanel .panel-body');if(panelBody){panelBody.classList.remove('panel-refresh');void panelBody.offsetWidth;panelBody.classList.add('panel-refresh');}
 const preview=$('planetPreview');preview.style.background=d.emissive?'radial-gradient(circle at 40% 38%,#fff2c6,#ffae4b 45%,#9f3e19 100%)':`radial-gradient(circle at 34% 30%,${new THREE.Color(d.color).offsetHSL(0,0,.28).getStyle()},${new THREE.Color(d.color).getStyle()} 58%,#080b12 100%)`;preview.style.boxShadow=d.emissive?'0 0 34px #ffb75c88':'inset -15px -9px 20px #000b,0 0 28px #91cfff20';preview.style.borderRadius='50%';preview.style.outline=d.ring?'2px solid #c8b38a':'none';preview.style.outlineOffset=d.ring?'8px':'0';$('bodyStrip').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.name===name));
-updateSelectedEphemerisStats();
+updateSelectedEphemerisStats(true);
 if(focus){const obj=name==='Sun'?sun:planetObjects[name].group;const target=obj.getWorldPosition(new THREE.Vector3());const dir=new THREE.Vector3().subVectors(camera.position,controls.target).normalize();const distance=name==='Sun'?15:Math.max(7,d.radius*7.2);const destination=target.clone().add(dir.multiplyScalar(distance));animateCamera(destination,target);}}
 let cameraTween=null;function animateCamera(position,target){soundEffect('travel');cameraTween={from:camera.position.clone(),to:position,fromTarget:controls.target.clone(),toTarget:target.clone(),start:performance.now(),duration:1050};}
 function resetView(){cameraTween=null;camera.position.set(0,25,43);controls.target.set(0,0,0);controls.update();selectBody('Earth');toast('FULL SYSTEM VIEW RESTORED')}
@@ -243,11 +263,27 @@ renderer.domElement.addEventListener('pointermove',e=>{
  celestialHover.classList.add('visible');celestialHover.setAttribute('aria-hidden','false');
 });
 renderer.domElement.addEventListener('pointerleave',hideCelestialHover);
-$('playBtn').addEventListener('click',()=>{paused=!paused;$('playBtn').innerHTML=paused?'▶&nbsp; PLAY':'Ⅱ&nbsp; PAUSE';toast(paused?'MOTION PAUSED':'MOTION RESUMED')});$('speed').addEventListener('input',e=>{timeScale=Number(e.target.value)===0?.01:Math.pow(10,(Number(e.target.value)-1)*.45);$('speedValue').textContent=timeScale.toFixed(2)+' d/s'});$('orbitsBtn').addEventListener('click',()=>{showOrbits=!showOrbits;orbitGroup.visible=showOrbits;$('orbitsBtn').classList.toggle('active',showOrbits)});$('labelsBtn').addEventListener('click',()=>{showLabels=!showLabels;Object.values(labels).forEach(el=>el.style.display=showLabels?'block':'none');$('labelsBtn').classList.toggle('active',showLabels)});$('resetBtn').addEventListener('click',resetView);$('helpBtn').addEventListener('click',()=>$('help').classList.add('open'));$('closeHelp').addEventListener('click',()=>$('help').classList.remove('open'));$('help').addEventListener('click',e=>{if(e.target===$('help'))$('help').classList.remove('open')});window.addEventListener('keydown',e=>{if(e.code==='Space'&&e.target.tagName!=='INPUT'){$('playBtn').click();e.preventDefault()}if(e.key==='Escape')$('help').classList.remove('open');if(e.key.toLowerCase()==='r')resetView()});
+$('playBtn').addEventListener('click',()=>{paused=!paused;$('playBtn').innerHTML=paused?'▶&nbsp; PLAY':'Ⅱ&nbsp; PAUSE';toast(paused?'MOTION PAUSED':'MOTION RESUMED')});$('speed').addEventListener('input',e=>{timeScale=Number(e.target.value)===0?.01:Math.pow(10,(Number(e.target.value)-1)*.45);$('speedValue').textContent=timeScale.toFixed(2)+' d/s'});$('orbitsBtn').addEventListener('click',()=>{showOrbits=!showOrbits;orbitGroup.visible=showOrbits;$('orbitsBtn').classList.toggle('active',showOrbits)});$('labelsBtn').addEventListener('click',()=>{showLabels=!showLabels;Object.values(labels).forEach(el=>el.style.display=showLabels?'block':'none');$('labelsBtn').classList.toggle('active',showLabels)});$('resetBtn').addEventListener('click',resetView);$('helpBtn').addEventListener('click',()=>$('help').classList.add('open'));$('closeHelp').addEventListener('click',()=>$('help').classList.remove('open'));$('help').addEventListener('click',e=>{if(e.target===$('help'))$('help').classList.remove('open')});window.addEventListener('keydown',e=>{const inField=['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName);if(e.code==='Space'&&!inField&&!isOverlayOpen&&!document.body.classList.contains('landing-active')){$('playBtn').click();e.preventDefault()}if(e.key==='Escape')$('help').classList.remove('open');if(e.key.toLowerCase()==='r'&&!inField&&!isOverlayOpen&&!document.body.classList.contains('landing-active'))resetView();if(!inField&&$('historyPage')?.classList.contains('open')){if(e.key==='ArrowLeft'){stopHistory();renderEpoch(epochIndex-1);}else if(e.key==='ArrowRight'){stopHistory();renderEpoch(epochIndex+1);}}});
 buildNav();selectBody('Earth');
 setSimulationDate(simulationDate,false);
+if(document.body.classList.contains('landing-active')&&planetObjects.Earth){
+ const earthPos=planetObjects.Earth.group.position.clone();
+ controls.target.copy(earthPos);
+ camera.position.copy(earthPos.clone().add(new THREE.Vector3(2.2,1.1,3.2)));
+ controls.update();
+}
 const clock=new THREE.Clock();function updateLabels(){for(const [name,el] of Object.entries(labels)){const p=planetObjects[name].group.position.clone();p.y+=planetObjects[name].d.radius*1.6;p.project(camera);const x=(p.x*.5+.5)*innerWidth,y=(-p.y*.5+.5)*innerHeight;el.style.left=x+'px';el.style.top=y+'px';el.style.opacity=(p.z<1&&x>0&&x<innerWidth&&y>0&&y<innerHeight&&showLabels)?'.85':'0';}}
-function animate(){requestAnimationFrame(animate);if(document.hidden)return;const dt=Math.min(clock.getDelta(),.05);if(!paused){elapsed+=dt*timeScale;simulationDate=new Date(simulationDate.getTime()+dt*timeScale*86400000);updatePlanetPositions(simulationDate);for(const [name,o] of Object.entries(planetObjects)){const rotationDays={Mercury:58.646,Venus:-243.025,Earth:.99727,Mars:1.02596,Jupiter:.41354,Saturn:.444,Uranus:-.718,Neptune:.671};o.mesh.rotation.y+=dt*timeScale*2*Math.PI/rotationDays[name];}for(const m of moonObjects){const period=m.spec.periodDays||27.3217;m.angle+=dt*timeScale*2*Math.PI/period;m.mesh.position.set(Math.cos(m.angle)*m.spec.distance,Math.sin(m.angle*.7)*.025,Math.sin(m.angle)*m.spec.distance);}earthClouds.rotation.y+=dt*timeScale*.022;earthNightLights.rotation.y=planetObjects.Earth.mesh.rotation.y;sunHalo.material.rotation+=dt*.006;sunHalo.scale.setScalar(22+Math.sin(elapsed*.42)*.42);sun.rotation.y+=dt*timeScale*.025;sunCorona.rotation.y+=dt*.012;sunOuterCorona.rotation.y-=dt*.008;stars.rotation.y+=dt*.000025;dust.rotation.y-=dt*.00005;belt.rotation.y+=dt*.0003;if(performance.now()-lastDateDisplayUpdate>500){lastDateDisplayUpdate=performance.now();updateSelectedEphemerisStats();if($('comparePage')?.classList.contains('open'))renderPlanetComparison();$('simulationDateLabel').textContent=simulationDate.toLocaleString([], {dateStyle:'medium',timeStyle:'short'}).toUpperCase();$('telemetryDate').textContent=simulationDate.getFullYear()+'-'+String(simulationDate.getMonth()+1).padStart(2,'0')+'-'+String(simulationDate.getDate()).padStart(2,'0');if(document.activeElement!==$('simulationDate'))$('simulationDate').value=localDateValue(simulationDate);}}
+function animate(){requestAnimationFrame(animate);if(document.hidden)return;if(isOverlayOpen)return;const dt=Math.min(clock.getDelta(),.05);if(!paused){elapsed+=dt*timeScale;simulationDate=new Date(simulationDate.getTime()+dt*timeScale*86400000);updatePlanetPositions(simulationDate);for(const [name,o] of Object.entries(planetObjects)){const rotationDays={Mercury:58.646,Venus:-243.025,Earth:.99727,Mars:1.02596,Jupiter:.41354,Saturn:.444,Uranus:-.718,Neptune:.671};o.mesh.rotation.y+=dt*timeScale*2*Math.PI/rotationDays[name];}for(const m of moonObjects){const period=m.spec.periodDays||27.3217;m.angle+=dt*timeScale*2*Math.PI/period;m.mesh.position.set(Math.cos(m.angle)*m.spec.distance,Math.sin(m.angle*.7)*.025,Math.sin(m.angle)*m.spec.distance);}earthClouds.rotation.y+=dt*timeScale*.022;earthNightLights.rotation.y=planetObjects.Earth.mesh.rotation.y;sunHalo.material.rotation+=dt*.006;sunHalo.scale.setScalar(22+Math.sin(elapsed*.42)*.42);sun.rotation.y+=dt*timeScale*.025;sunCorona.rotation.y+=dt*.012;sunOuterCorona.rotation.y-=dt*.008;stars.rotation.y+=dt*.000025;dust.rotation.y-=dt*.00005;belt.rotation.y+=dt*.0003;
+parallaxX+=(targetParallaxX-parallaxX)*(1-Math.exp(-dt*4.5));
+parallaxY+=(targetParallaxY-parallaxY)*(1-Math.exp(-dt*4.5));
+if(!prefersReducedMotion.matches){
+ nebulaGroup.position.set(parallaxX*2.4,-parallaxY*1.6,0);
+ stars.position.set(parallaxX*1.2,-parallaxY*.8,0);
+ const tNow=performance.now()*.0004;
+ for(const s of nebulaSprites){s.position.x=s.userData.baseX+Math.sin(tNow*s.userData.speed+s.userData.phase)*1.8;s.material.rotation+=dt*.008*s.userData.speed;}
+ const landing=$('landingScreen');
+ if(landing&&document.body.classList.contains('landing-active')){landing.style.setProperty('--px',(parallaxX*8).toFixed(2)+'px');landing.style.setProperty('--py',(parallaxY*6).toFixed(2)+'px');}
+}if(performance.now()-lastDateDisplayUpdate>500){lastDateDisplayUpdate=performance.now();updateSelectedEphemerisStats(true);if($('comparePage')?.classList.contains('open'))renderPlanetComparison();$('simulationDateLabel').textContent=simulationDate.toLocaleString([], {dateStyle:'medium',timeStyle:'short'}).toUpperCase();$('telemetryDate').textContent=simulationDate.getFullYear()+'-'+String(simulationDate.getMonth()+1).padStart(2,'0')+'-'+String(simulationDate.getDate()).padStart(2,'0');if(document.activeElement!==$('simulationDate'))$('simulationDate').value=localDateValue(simulationDate);}}
 for(const [name,o] of Object.entries(planetObjects)){const active=hovered===name;const targetScale=active?1.105:1;o.group.scale.lerp(new THREE.Vector3(targetScale,targetScale,targetScale),1-Math.exp(-dt*(active?13:9)));o.material.emissive.setHex(active?0x173b5c:0x000000);o.material.emissiveIntensity=active?0.42:0;o.orbit.material.opacity=active?0.58:0.2;o.orbit.material.color.setHex(active?0x9edcff:0x91a7c8);}const sunActive=hovered==='Sun';sun.scale.lerp(new THREE.Vector3(sunActive?1.075:1,sunActive?1.075:1,sunActive?1.075:1),1-Math.exp(-dt*10));if(cameraTween){const t=Math.min(1,(performance.now()-cameraTween.start)/cameraTween.duration),e=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;camera.position.lerpVectors(cameraTween.from,cameraTween.to,e);controls.target.lerpVectors(cameraTween.fromTarget,cameraTween.toTarget,e);if(t>=1)cameraTween=null;}controls.update();updateLabels();composer.render();}
 function resize(){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.matchMedia('(max-width: 700px)').matches?1.2:1.55));composer.setSize(innerWidth,innerHeight);bloomPass.strength=window.matchMedia('(max-width: 700px)').matches ? 0.42 : 0.62;}window.addEventListener('resize',resize);document.addEventListener('visibilitychange',()=>{if(document.hidden){clock.stop();}else{clock.start();resize();}});
 
@@ -301,19 +337,49 @@ function handleCompareChange(changed){
 compareA?.addEventListener('change',()=>handleCompareChange(compareA));
 compareB?.addEventListener('change',()=>handleCompareChange(compareB));
 $('themeToggle')?.addEventListener('click',()=>applyOrbitTheme(document.body.classList.contains('orbit-light')?'dark':'light',true));
+let isOverlayOpen=false;
+function dismissLanding(targetPage=null){
+ const landing=$('landingScreen');
+ if(document.body.classList.contains('landing-active')){
+  document.body.classList.remove('landing-active');
+  controls.autoRotate=false;
+  if(landing){landing.setAttribute('aria-hidden','true');landing.setAttribute('inert','');}
+  if(!targetPage){
+   animateCamera(new THREE.Vector3(0,21,38),new THREE.Vector3(0,0,0));
+   soundEffect('travel');
+  }
+ }
+ if(targetPage&&targetPage!=='explore')openPage(targetPage);
+}
+$('exploreObservatoryBtn')?.addEventListener('click',()=>dismissLanding());
+document.querySelectorAll('[data-landing-page]').forEach(btn=>btn.addEventListener('click',()=>dismissLanding(btn.dataset.landingPage)));
+$('brandHomeBtn')?.addEventListener('click',()=>{dismissLanding();if(isOverlayOpen)closePages();else resetView();});
+$('panelToggleBtn')?.addEventListener('click',()=>{document.body.classList.add('panel-collapsed');soundEffect('toggle');});
+$('panelReopenBtn')?.addEventListener('click',()=>{document.body.classList.remove('panel-collapsed');soundEffect('toggle');});
+$('panelCompareBtn')?.addEventListener('click',()=>{
+ if(compareA&&compareB){
+  const target=selected==='Sun'?'Earth':selected;
+  compareA.value=target;
+  if(compareB.value===target){compareB.value=target==='Mars'?'Earth':'Mars';}
+ }
+ openPage('compare');
+});
 const navButtons=[...document.querySelectorAll('[data-page]')];
-function openPage(which){const active=!!which&&which!=='explore';document.querySelectorAll('.page-overlay').forEach(p=>{const visible=active&&p.id===which+'Page';p.classList.toggle('open',visible);p.setAttribute('aria-hidden',String(!visible));});document.querySelector('.ui').classList.toggle('page-mode',active);navButtons.forEach(b=>{const selected=b.dataset.page===(which||'explore');b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));});if(which==='sky')drawSkyChart();if(which==='compare')renderPlanetComparison();if(which==='history'||which==='research'||which==='compare'||which==='discover'||which==='missions')soundEffect('history');const pageTrack={explore:'solar',compare:'solar',history:'chronicle',sky:'planetarium',research:'galaxy'}[which||'explore'];const activePageTrack=which==='discover'?'galaxy':pageTrack;if(activePageTrack&&soundtracks[activePageTrack]&&musicTimer&&activeTrack!==activePageTrack){stopMusicTrack();activeTrack=activePageTrack;musicTimer=setInterval(soundtrackPulse,soundtracks[activeTrack].interval);soundtrackPulse();updateTrackUI();}}
+function openPage(which){const active=!!which&&which!=='explore';if(active)dismissLanding(null);isOverlayOpen=active;if(!active)clock.start();motionEngine.setSectionAtmosphere(which||'explore');document.querySelectorAll('.page-overlay').forEach(p=>{const visible=active&&p.id===which+'Page';p.classList.toggle('open',visible);p.setAttribute('aria-hidden',String(!visible));});document.querySelector('.ui').classList.toggle('page-mode',active);navButtons.forEach(b=>{const selected=b.dataset.page===(which||'explore');b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));});if(which==='sky')drawSkyChart();if(which==='compare')renderPlanetComparison();if(which==='history'||which==='research'||which==='compare'||which==='discover'||which==='missions')soundEffect('history');const pageTrack={explore:'solar',compare:'solar',history:'chronicle',sky:'planetarium',research:'galaxy'}[which||'explore'];const activePageTrack=which==='discover'?'galaxy':pageTrack;if(activePageTrack&&soundtracks[activePageTrack]&&musicTimer&&activeTrack!==activePageTrack){stopMusicTrack();activeTrack=activePageTrack;musicTimer=setInterval(soundtrackPulse,soundtracks[activeTrack].interval);soundtrackPulse();updateTrackUI();}}
 
 const missionProfiles={
  voyager1:{name:'Voyager 1',destination:'INTERSTELLAR SPACE',status:'INTERSTELLAR · DATA INTERRUPTION',summary:'Launched in 1977, Voyager 1 used gravity assists at Jupiter and Saturn before continuing outward. It crossed the heliopause in 2012 and reached one light-day from Earth on 18 November 2026. NASA reported that science and engineering data transmission stopped on 14 November; engineers are investigating while the spacecraft continues transmitting a carrier signal.',launch:'05 SEP 1977',agency:'NASA',distance:'Interstellar mission',link:'https://science.nasa.gov/mission/voyager/',objectives:['Study the giant planets and their moons during close flybys.','Measure magnetic fields, energetic particles and plasma beyond the heliosphere.','Carry the Golden Record as a message from Earth.'],milestones:[['05 SEP 1977','Launch from Cape Canaveral'],['05 MAR 1979','Jupiter closest approach'],['12 NOV 1980','Saturn closest approach'],['25 AUG 2012','Crossed the heliopause into interstellar space'],['18 NOV 2026','Reached one light-day from Earth']],note:'One light-day is a distance of about 25.9 billion kilometres, not a travel time. As of 19 November 2026, NASA had not received science or engineering data since 14 November and was investigating the interruption.'},
  cassini:{name:'Cassini–Huygens',destination:'SATURN & TITAN',status:'COMPLETED · 1997–2017',summary:'An international mission that transformed our understanding of Saturn, its rings and moons. The Huygens probe descended through Titan’s atmosphere and reached its surface in 2005. Cassini ended with a deliberate dive into Saturn in 2017.',launch:'15 OCT 1997',agency:'NASA / ESA / ASI',distance:'Saturn system',link:'https://science.nasa.gov/mission/cassini/',objectives:['Study Saturn’s atmosphere, magnetosphere and dynamic rings.','Investigate icy moons, including Enceladus and Titan.','Deliver the Huygens probe to Titan’s surface.'],milestones:[['15 OCT 1997','Launch from Cape Canaveral'],['01 JUL 2004','Entered orbit around Saturn'],['14 JAN 2005','Huygens landed on Titan'],['15 SEP 2017','Grand Finale: spacecraft entered Saturn’s atmosphere']],note:'Cassini’s mission ended as planned to avoid any possibility of contaminating potentially habitable moons.'},
  perseverance:{name:'Mars 2020 · Perseverance',destination:'JEZERO CRATER, MARS',status:'ACTIVE ROVER MISSION',summary:'Perseverance explores Jezero crater, an ancient environment that once hosted a lake and river delta. It studies rocks and climate, searches for signs of ancient microbial life, and collects carefully selected samples for possible future return.',launch:'30 JUL 2020',agency:'NASA',distance:'Mars surface',link:'https://science.nasa.gov/mission/mars-2020-perseverance/',objectives:['Search for evidence of ancient microbial life in Jezero crater.','Characterize geology and past environmental conditions.','Collect and cache rock and regolith samples for a potential future return campaign.'],milestones:[['30 JUL 2020','Launch from Cape Canaveral'],['18 FEB 2021','Touchdown in Jezero crater'],['19 APR 2021','Ingenuity completed its first powered flight on another planet'],['2021 ONWARD','Rover science, sample collection and surface exploration']],note:'The sample-return concept is a separate future campaign; Perseverance itself is the rover collecting and caching samples.'},
- artemis:{name:'Artemis II',destination:'EARTH–MOON SYSTEM',status:'COMPLETED · APRIL 2026',summary:'Artemis II was the first crewed flight of NASA’s Space Launch System and Orion spacecraft. Four astronauts completed a nearly 10-day voyage around the Moon and returned safely to Earth, testing crewed deep-space systems ahead of future lunar surface missions.',launch:'01 APR 2026',agency:'NASA / CSA',distance:'Lunar flyby trajectory',link:'https://www.nasa.gov/mission/artemis-ii/',objectives:['Test Orion life-support and crew systems with astronauts aboard.','Validate navigation, communications and operations in deep space.','Conduct a crewed lunar flyby and return to Earth.'],milestones:[['01 APR 2026','Launch from Kennedy Space Center'],['06 APR 2026','Lunar flyby during the crewed deep-space test flight'],['10 APR 2026','Orion splashdown and crew recovery']],note:'Artemis II completed its crewed lunar flyby in April 2026. Its results inform preparations for subsequent Artemis missions; consult NASA for the latest program updates.'}
+ artemis:{name:'Artemis II',destination:'EARTH–MOON SYSTEM',status:'COMPLETED · APRIL 2026',summary:'Artemis II was the first crewed flight of NASA’s Space Launch System and Orion spacecraft. Four astronauts completed a nearly 10-day voyage around the Moon and returned safely to Earth, testing crewed deep-space systems ahead of future lunar surface missions.',launch:'01 APR 2026',agency:'NASA / CSA',distance:'Lunar flyby trajectory',link:'https://www.nasa.gov/mission/artemis-ii/',objectives:['Test Orion life-support and crew systems with astronauts aboard.','Validate navigation, communications and operations in deep space.','Conduct a crewed lunar flyby and return to Earth.'],milestones:[['01 APR 2026','Launch from Kennedy Space Center'],['06 APR 2026','Lunar flyby during the crewed deep-space test flight'],['10 APR 2026','Orion splashdown and crew recovery']],note:'Artemis II completed its crewed lunar flyby in April 2026. Its results inform preparations for subsequent Artemis missions; consult NASA for the latest program updates.'},
+ jwst:{name:'James Webb Space Telescope',destination:'SUN–EARTH L2 POINT',status:'ACTIVE OBSERVATORY',summary:'An infrared space observatory stationed 1.5 million kilometres from Earth. Its 6.5-metre segmented gold-coated mirror peers through cosmic dust to study the earliest galaxies, star-forming nebulae, and exoplanet atmospheres.',launch:'25 DEC 2021',agency:'NASA / ESA / CSA',distance:'~1.5 million km (L2)',link:'https://science.nasa.gov/mission/webb/',objectives:['Observe the first galaxies formed after the cosmic dark ages.','Measure chemical signatures in exoplanet atmospheres.','Peer inside dense star-forming clouds and protoplanetary disks.'],milestones:[['25 DEC 2021','Launch aboard Ariane 5 from Kourou'],['24 JAN 2022','Arrived at Sun–Earth L2 halo orbit'],['12 JUL 2022','First full-colour deep-field and spectroscopic images released']],note:'Webb observes primarily in near- and mid-infrared wavelengths, complementing Hubble’s ultraviolet and visible-light view.'},
+ europaclipper:{name:'Europa Clipper',destination:'JUPITER SYSTEM · EUROPA',status:'EN ROUTE TO JUPITER',summary:'Designed to conduct dozens of close flybys of Jupiter’s icy moon Europa, investigating whether its subsurface saltwater ocean has conditions suitable for life.',launch:'14 OCT 2024',agency:'NASA / JPL',distance:'Interplanetary cruise',link:'https://science.nasa.gov/mission/europa-clipper/',objectives:['Measure the thickness of Europa’s icy shell and characterize its subsurface ocean.','Analyze surface composition and potential water-vapour plumes.','Map geology and radiation environment across repeated flybys.'],milestones:[['14 OCT 2024','Launch from Kennedy Space Center'],['MAR 2025','Mars gravity assist flyby'],['APR 2030','Expected Jupiter orbit insertion']],note:'Europa Clipper orbits Jupiter rather than Europa directly to limit exposure to Jupiter’s intense radiation belts.'}
 };
 function renderMission(key='voyager1'){
  const mission=missionProfiles[key];if(!mission||!$('missionDetail'))return;
  document.querySelectorAll('[data-mission]').forEach(button=>{const active=button.dataset.mission===key;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
  $('missionDetail').innerHTML='<div class="mission-detail-top"><div><span class="mission-destination">'+mission.destination+'</span><h3>'+mission.name+'</h3><p>'+mission.summary+'</p></div><span class="mission-status">'+mission.status+'</span></div><div class="mission-facts"><div><small>LAUNCH</small><strong>'+mission.launch+'</strong></div><div><small>AGENCY</small><strong>'+mission.agency+'</strong></div><div><small>DESTINATION</small><strong>'+mission.distance+'</strong></div></div><div class="mission-content-grid"><section><h4>MISSION OBJECTIVES</h4><ul>'+mission.objectives.map(item=>'<li>'+item+'</li>').join('')+'</ul></section><section><h4>KEY MILESTONES</h4><ol class="mission-timeline">'+mission.milestones.map(item=>'<li><time>'+item[0]+'</time><span>'+item[1]+'</span></li>').join('')+'</ol></section></div><p class="mission-caveat">'+mission.note+'</p>';
+ $('missionDetail').classList.remove('mission-fade');void $('missionDetail').offsetWidth;$('missionDetail').classList.add('mission-fade');
  $('missionSourceLink').href=mission.link;
 }
 document.querySelectorAll('[data-mission]').forEach(button=>button.addEventListener('click',()=>renderMission(button.dataset.mission)));
@@ -387,7 +453,7 @@ const epochs=[
 {era:'ERA 12 · PRESENT DAY',title:'A world that observes',label:'HUMANS STUDY THE COSMOS FROM ONE SMALL PLANET',date:'TODAY · 13.8 BILLION YEARS OF COSMIC HISTORY',age:'0',temp:'~288 K GLOBAL MEAN',text:'On Earth, life has evolved into organisms capable of studying the universe that made them. Telescopes, spacecraft and laboratories let us reconstruct cosmic history from light, rocks and particles.',color:'#83caff',scale:1.3}
 ];
 let epochIndex=0,historyTimer=null;
-function renderEpoch(i){epochIndex=Math.max(0,Math.min(epochs.length-1,i));const e=epochs[epochIndex];$('historyStage').dataset.epoch=String(epochIndex);$('historyRange').value=epochIndex;$('timelineProgress').textContent=String(epochIndex+1).padStart(2,'0')+' / 10';$('historyEra').textContent=e.era;$('historyTitle').textContent=e.title;$('historyText').textContent=e.text;$('historyStageLabel').textContent=e.label;$('historyStageDate').textContent=e.date;$('historyAge').textContent=e.age;$('historyTemp').textContent=e.temp;$('historyEraTiny').textContent=e.era.replace(/^ERA \d+ · /,'');$('epochCore').style.transform='translate(-50%,-50%) scale('+e.scale+')';$('historyStage').style.setProperty('--epoch-accent',e.color);}
+function renderEpoch(i){epochIndex=Math.max(0,Math.min(epochs.length-1,i));const e=epochs[epochIndex];$('historyStage').dataset.epoch=String(epochIndex);$('historyRange').value=epochIndex;$('timelineProgress').textContent=String(epochIndex+1).padStart(2,'0')+' / '+String(epochs.length).padStart(2,'0');$('historyEra').textContent=e.era;$('historyTitle').textContent=e.title;$('historyText').textContent=e.text;$('historyStageLabel').textContent=e.label;$('historyStageDate').textContent=e.date;$('historyAge').textContent=e.age;$('historyTemp').textContent=e.temp;$('historyEraTiny').textContent=e.era.replace(/^ERA \d+ · /,'');$('epochCore').style.transform='translate(-50%,-50%) scale('+e.scale+')';$('historyStage').style.setProperty('--epoch-accent',e.color);}
 $('historyRange').addEventListener('input',e=>{stopHistory();renderEpoch(Number(e.target.value))});
 $('historyPrev').addEventListener('click',()=>{stopHistory();renderEpoch(epochIndex-1)});
 $('historyNext').addEventListener('click',()=>{stopHistory();renderEpoch(epochIndex+1)});
@@ -606,6 +672,31 @@ const scaleRange=$('scaleRange');
 function updateScale(){if(!scaleRange)return;const profile=scaleProfiles[Number(scaleRange.value)];$('scaleName').textContent=profile.name;$('scaleCategory').textContent=profile.category;$('scaleDiameter').textContent=profile.diameter;$('scaleDescription').textContent=profile.description;$('scaleOrb').style.setProperty('--scale-size',profile.size+'px');$('scaleOrb').dataset.scale=String(scaleRange.value);}
 scaleRange?.addEventListener('input',updateScale);updateScale();
 $('discoverPage')?.querySelector('[data-open-sky]')?.addEventListener('click',event=>{event.preventDefault();openPage('sky');});
+$('discoverPage')?.querySelector('[data-open-galaxies]')?.addEventListener('click',event=>{event.preventDefault();openPage('sky');setTimeout(()=>$('deepSkyHeading')?.scrollIntoView({behavior:'smooth'}),80);});
+// Research Library: live search & topic filter
+let activeResearchTopic='all';
+function filterResearchLibrary(){
+ const query=($('researchSearch')?.value||'').trim().toLowerCase();
+ const cards=document.querySelectorAll('#researchGrid .research-card');
+ let shown=0;
+ cards.forEach(card=>{
+  const topic=card.dataset.researchTopic||'';
+  const topicMatch=activeResearchTopic==='all'||topic===activeResearchTopic;
+  const textMatch=!query||card.textContent.toLowerCase().includes(query);
+  const visible=topicMatch&&textMatch;
+  card.hidden=!visible;
+  if(visible)shown++;
+ });
+ if($('researchEmpty'))$('researchEmpty').hidden=shown>0;
+}
+$('researchSearch')?.addEventListener('input',filterResearchLibrary);
+document.querySelectorAll('[data-research-filter]').forEach(btn=>btn.addEventListener('click',()=>{
+ activeResearchTopic=btn.dataset.researchFilter||'all';
+ document.querySelectorAll('[data-research-filter]').forEach(b=>{
+  const active=b===btn;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));
+ });
+ filterResearchLibrary();
+}));
 /* Mission Control: searchable destinations, camera presets and live telemetry. */
 const commandDeck=$('commandDeck'),commandSearch=$('commandSearch'),commandResults=$('commandResults');
 const missionCommands=[
@@ -628,7 +719,18 @@ let telemetryTick=0;function updateTelemetry(){const range=camera.position.dista
 const telemetryTimer=setInterval(updateTelemetry,500);
 
 /* ORBIT 3.0 — layered cinematic sound design. Starts only after an explicit visitor gesture. */
-let soundEnabled=false,audioCtx=null,masterGain=null,spaceReverb=null,reverbReturn=null,noiseBuffer=null,musicBus=null;
+let soundEnabled=false,audioCtx=null,masterGain=null,spaceReverb=null,reverbReturn=null,noiseBuffer=null,musicBus=null,audioAnalyser=null,analyserData=null,visualizerRaf=0;
+function runSoundVisualizer(){
+ const bars=document.querySelectorAll('.mixer-bars i');
+ if(!audioAnalyser||!analyserData||!soundEnabled||!bars.length){visualizerRaf=0;return;}
+ audioAnalyser.getByteFrequencyData(analyserData);
+ bars.forEach((bar,index)=>{
+  const bin=analyserData[Math.min(analyserData.length-1,index*2)]||0;
+  const scale=0.22+(bin/255)*1.15;
+  bar.style.transform='scaleY('+scale.toFixed(2)+')';
+ });
+ visualizerRaf=requestAnimationFrame(runSoundVisualizer);
+}
 let ambientNodes=[],ambienceEnabled=true,effectsEnabled=true;
 function makeImpulse(ctx,seconds=4.2,decay=2.8){
  const length=Math.floor(ctx.sampleRate*seconds),buffer=ctx.createBuffer(2,length,ctx.sampleRate);
@@ -640,7 +742,9 @@ function ensureAudio(){
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
   audioCtx=new AC({latencyHint:'interactive'});masterGain=audioCtx.createGain();masterGain.gain.value=.62;
   const compressor=audioCtx.createDynamicsCompressor();compressor.threshold.value=-22;compressor.knee.value=24;compressor.ratio.value=3.4;compressor.attack.value=.012;compressor.release.value=.28;
-  masterGain.connect(compressor);compressor.connect(audioCtx.destination);
+  audioAnalyser=audioCtx.createAnalyser();audioAnalyser.fftSize=64;audioAnalyser.smoothingTimeConstant=.82;
+  analyserData=new Uint8Array(audioAnalyser.frequencyBinCount);
+  masterGain.connect(compressor);compressor.connect(audioAnalyser);audioAnalyser.connect(audioCtx.destination);
   musicBus=audioCtx.createGain();musicBus.gain.value=musicVolume;musicBus.connect(masterGain);
   spaceReverb=audioCtx.createConvolver();spaceReverb.buffer=makeImpulse(audioCtx);
   reverbReturn=audioCtx.createGain();reverbReturn.gain.value=.24;spaceReverb.connect(reverbReturn);reverbReturn.connect(masterGain);
@@ -878,7 +982,7 @@ function updateSoundUI(){
  $('mixerState').textContent=soundEnabled?'ACTIVE':'STANDBY';$('soundMixer').classList.toggle('active',soundEnabled);
 }
 $('soundToggle').addEventListener('click',()=>{
- soundEnabled=!soundEnabled;if(soundEnabled){ensureAudio();if(ambienceEnabled)startAmbient();updateSoundUI();soundEffect('toggle')}else{stopMusicTrack();stopAmbient();updateSoundUI()}
+ soundEnabled=!soundEnabled;if(soundEnabled){ensureAudio();if(ambienceEnabled)startAmbient();updateSoundUI();soundEffect('toggle');if(!visualizerRaf)runSoundVisualizer();}else{stopMusicTrack();stopAmbient();updateSoundUI();if(visualizerRaf){cancelAnimationFrame(visualizerRaf);visualizerRaf=0;}}
 });
 $('soundMixerToggle').addEventListener('click',()=>{
  const open=!$('soundMixer').classList.contains('open');$('soundMixer').classList.toggle('open',open);$('soundMixer').setAttribute('aria-hidden',String(!open));if(open)$('soundMixer').removeAttribute('inert');else $('soundMixer').setAttribute('inert','');
@@ -909,6 +1013,22 @@ document.addEventListener('click',e=>{
 let lastChartSound=0;$('skyCanvas').addEventListener('click',()=>soundEffect('chart'));
 $('historyRange').addEventListener('input',()=>{const now=performance.now();if(now-lastChartSound>260){soundEffect('history');lastChartSound=now}});
 
+// Initialize unified 3D motion, scroll depth, tilt cards, magnetic actions & reveals
+motionEngine.setSectionAtmosphere('explore');
+motionEngine.bindScrollContainers(document.querySelectorAll('.page-overlay'));
+motionEngine.attachTiltCards('.research-card,.discover-card,.event-card,.deep-sky-card,.sky-world-card,.compare-world-card');
+motionEngine.attachMagneticButtons('.landing-cta,.page-close,#skyWorldFocus,#nextDiscovery');
+motionEngine.observeReveals('.research-card,.discover-card,.event-card,.deep-sky-card,.sky-world-card,.mission-select');
+window.addEventListener('pagehide',()=>{
+ clearInterval(telemetryTimer);
+ stopHistory();
+ stopMusicTrack();
+ stopAmbient();
+ if(visualizerRaf)cancelAnimationFrame(visualizerRaf);
+ motionEngine.destroy();
+ window.removeEventListener('pointermove',handleParallaxPointer);
+ renderer.dispose();
+});
 // Start only after moon objects, clouds, and all page instruments are initialized.
 try { animate(); setTimeout(()=>$('loading').classList.add('hide'),1300);setTimeout(()=>$('loading').classList.add('hide'),12000); }
 catch(error) { console.error('ORBIT startup failed:',error); $('loading').classList.add('hide'); }
