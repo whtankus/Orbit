@@ -395,6 +395,28 @@ export async function createPlanetarium({
     ctx.restore();
   }
 
+  let figureDrawProgress = 1;
+  let figureDrawRaf = 0;
+  function animateConstellationDraw() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      figureDrawProgress = 1;
+      render();
+      return;
+    }
+    if (figureDrawRaf) cancelAnimationFrame(figureDrawRaf);
+    figureDrawProgress = 0;
+    const start = performance.now();
+    const duration = 420;
+    const step = now => {
+      const t = Math.min(1, (now - start) / duration);
+      figureDrawProgress = 1 - Math.pow(1 - t, 3);
+      render();
+      if (t < 1) figureDrawRaf = requestAnimationFrame(step);
+      else figureDrawRaf = 0;
+    };
+    figureDrawRaf = requestAnimationFrame(step);
+  }
+
   function drawConstellationFigures(view, lst, projectedById) {
     if (!showLinesInput?.checked) return;
     const selected = constellationByCode.get(selectedCode);
@@ -402,11 +424,14 @@ export async function createPlanetarium({
     ctx.save();
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
+    ctx.globalAlpha = Math.max(0.15, figureDrawProgress);
     for (const segment of selected.lines) {
       ctx.beginPath();
       let penDown = false;
       let points = 0;
-      for (const hip of segment.ids) {
+      const limitCount = Math.max(2, Math.ceil(segment.ids.length * figureDrawProgress));
+      for (let i = 0; i < Math.min(segment.ids.length, limitCount); i++) {
+        const hip = segment.ids[i];
         const p = projectedById.get(hip);
         if (!p?.point) {
           penDown = false;
@@ -633,7 +658,7 @@ export async function createPlanetarium({
   if (constellationSelect) {
     constellationSelect.addEventListener("change", () => {
       selectedCode = constellationSelect.value;
-      render();
+      animateConstellationDraw();
     });
   }
   dateInput?.addEventListener("change", render);
