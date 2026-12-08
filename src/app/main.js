@@ -705,14 +705,43 @@ const nebulaGrid=$('nebulaGrid');
 if(nebulaGrid)nebulaGrid.innerHTML=nebulae.map(n=>'<article class="discover-card nebula-card"><a class="nebula-card-image '+(n.art||'')+'" href="'+n.source+'" target="_blank" rel="noopener" aria-label="Open source for '+n.name+'">'+(n.image?'<img src="'+n.image+'" alt="'+n.name+' — '+n.kind+'; '+n.credit+'" loading="lazy" decoding="async">':'<span class="nebula-art-label">ORBIT ORIGINAL VISUALIZATION</span>')+'<span class="nebula-type">'+n.kind+'</span></a><div class="discover-card-body"><small>'+n.catalog+'</small><h4>'+n.name+'</h4><div class="discover-card-meta">'+n.distance+'</div><p>'+n.copy+'</p><div class="discover-card-actions"><a href="'+n.source+'" target="_blank" rel="noopener">SOURCE & IMAGE CREDIT ↗</a><button type="button" data-save-discovery="'+n.id+'" data-save-title="'+n.name+'" data-save-kind="NEBULA">＋ SAVE</button></div></div></article>').join('');
 const cosmicEventGrid=$('cosmicEventGrid');
 if(cosmicEventGrid)cosmicEventGrid.innerHTML=cosmicEvents.map(e=>'<article class="event-card"><div class="event-art '+e.art+'"><i></i><b></b></div><div><small>'+e.kind+'</small><h4>'+e.name+'</h4><p>'+e.copy+'</p><button type="button" data-save-discovery="'+e.id+'" data-save-title="'+e.name+'" data-save-kind="COSMIC EVENT">＋ SAVE</button></div></article>').join('');
-const favoriteKey='orbit-discoveries-v1';
-let savedDiscoveries=[];try{savedDiscoveries=JSON.parse(localStorage.getItem(favoriteKey)||'[]');if(!Array.isArray(savedDiscoveries))savedDiscoveries=[];}catch(error){savedDiscoveries=[];}
-function renderFavorites(){const list=$('favoritesList');if(!list)return;if(!savedDiscoveries.length){list.innerHTML='<p class="favorites-empty">No saved discoveries yet. Use the save controls on any card to add one here.</p>';return;}list.innerHTML=savedDiscoveries.map(item=>'<div class="favorite-item"><span><small>'+discoveryEscape(item.kind)+'</small><strong>'+discoveryEscape(item.title)+'</strong></span><button type="button" data-remove-discovery="'+discoveryEscape(item.id)+'" aria-label="Remove '+discoveryEscape(item.title)+'">REMOVE</button></div>').join('');}
-function persistFavorites(){try{localStorage.setItem(favoriteKey,JSON.stringify(savedDiscoveries));}catch(error){console.warn('Could not save ORBIT field notes in this browser.',error);}renderFavorites();}
-document.addEventListener('click',event=>{const save=event.target.closest('[data-save-discovery]');if(save){const id=save.dataset.saveDiscovery;if(savedDiscoveries.some(item=>item.id===id)){toast('ALREADY IN YOUR FIELD LOG');return;}savedDiscoveries.push({id,title:save.dataset.saveTitle,kind:save.dataset.saveKind});persistFavorites();save.textContent='✓ SAVED';save.disabled=true;toast('ADDED TO FIELD LOG');return;}const remove=event.target.closest('[data-remove-discovery]');if(remove){savedDiscoveries=savedDiscoveries.filter(item=>item.id!==remove.dataset.removeDiscovery);persistFavorites();document.querySelectorAll('[data-save-discovery="'+remove.dataset.removeDiscovery+'"]').forEach(button=>{button.disabled=false;button.textContent='＋ SAVE';});}});
-$('clearDiscoveries')?.addEventListener('click',()=>{savedDiscoveries=[];persistFavorites();document.querySelectorAll('[data-save-discovery]').forEach(button=>{button.disabled=false;button.textContent='＋ SAVE';});toast('FIELD LOG CLEARED');});
+/* Personal Observatory UI. Persistence, de-duplication and the legacy field-log import live in src/core/store.js. */
+function syncSaveButtons(){document.querySelectorAll('[data-save-discovery]').forEach(button=>{const saved=observatoryStore.isSaved(button.dataset.saveDiscovery);button.disabled=saved;button.textContent=saved?'✓ SAVED':'＋ SAVE';});}
+function renderFavorites(){
+ const snap=observatoryStore.snapshot();
+ const list=$('favoritesList');
+ if(list){
+  list.innerHTML=snap.saved.length?snap.saved.map(item=>'<div class="favorite-item"><span><small>'+discoveryEscape(item.kind)+'</small><strong>'+discoveryEscape(item.title)+'</strong></span><button type="button" data-remove-discovery="'+discoveryEscape(item.id)+'" aria-label="Remove '+discoveryEscape(item.title)+'">REMOVE</button></div>').join(''):'<p class="favorites-empty">No saved discoveries yet. Use the save controls on any card to add one here.</p>';
+ }
+ const cl=$('collectionList');
+ if(cl){
+  const titles=new Map(snap.saved.map(i=>[i.id,i.title]));
+  cl.innerHTML=snap.collections.length?snap.collections.map(c=>{
+   const members=c.itemIds.map(id=>'<span class="collection-chip">'+discoveryEscape(titles.get(id)||id)+'<button type="button" data-collection-remove="'+discoveryEscape(c.id)+'" data-item="'+discoveryEscape(id)+'" aria-label="Remove '+discoveryEscape(titles.get(id)||id)+' from '+discoveryEscape(c.name)+'">×</button></span>').join('');
+   const options=snap.saved.filter(i=>!c.itemIds.includes(i.id)).map(i=>'<option value="'+discoveryEscape(i.id)+'">'+discoveryEscape(i.title)+'</option>').join('');
+   return '<div class="collection"><div class="collection-top"><strong>'+discoveryEscape(c.name)+'</strong><button type="button" class="collection-delete" data-collection-delete="'+discoveryEscape(c.id)+'" aria-label="Delete collection '+discoveryEscape(c.name)+'">DELETE</button></div><div class="collection-members">'+(members||'<em>Empty</em>')+'</div>'+(options?'<label class="collection-add"><span class="sr-only">Add a saved object to '+discoveryEscape(c.name)+'</span><select data-collection-add="'+discoveryEscape(c.id)+'"><option value="">Add a saved object…</option>'+options+'</select></label>':'')+'</div>';
+  }).join(''):'<p class="favorites-empty">No collections yet. Save an object, then create a collection to group it.</p>';
+ }
+ const recentsPanel=$('recentsPanel'),rl=$('recentList');
+ if(recentsPanel&&rl){recentsPanel.hidden=!snap.recents.length;rl.innerHTML=snap.recents.map(r=>'<span class="recent-chip"><small>'+discoveryEscape(r.kind)+'</small>'+discoveryEscape(r.title)+'</span>').join('');}
+ syncSaveButtons();
+}
+document.addEventListener('click',event=>{
+ const save=event.target.closest('[data-save-discovery]');
+ if(save){const id=save.dataset.saveDiscovery;if(observatoryStore.isSaved(id)){toast('ALREADY IN YOUR FIELD LOG');return;}observatoryStore.save({id,title:save.dataset.saveTitle,kind:save.dataset.saveKind});toast('ADDED TO FIELD LOG');return;}
+ const remove=event.target.closest('[data-remove-discovery]');
+ if(remove){observatoryStore.remove(remove.dataset.removeDiscovery);return;}
+ const cRemove=event.target.closest('[data-collection-remove]');
+ if(cRemove){observatoryStore.removeFromCollection(cRemove.dataset.collectionRemove,cRemove.dataset.item);return;}
+ const cDelete=event.target.closest('[data-collection-delete]');
+ if(cDelete){observatoryStore.deleteCollection(cDelete.dataset.collectionDelete);toast('COLLECTION DELETED');}
+});
+document.addEventListener('change',event=>{const sel=event.target.closest('[data-collection-add]');if(sel&&sel.value){observatoryStore.addToCollection(sel.dataset.collectionAdd,sel.value);}});
+$('collectionForm')?.addEventListener('submit',event=>{event.preventDefault();const input=$('collectionName');if(!input.value.trim())return;if(observatoryStore.createCollection(input.value)){input.value='';toast('COLLECTION CREATED');}});
+$('clearDiscoveries')?.addEventListener('click',()=>{observatoryStore.clearSaved();toast('FIELD LOG CLEARED');});
+$('clearRecents')?.addEventListener('click',()=>observatoryStore.clearRecents());
+observatoryStore.subscribe(renderFavorites);
 renderFavorites();
-document.querySelectorAll('[data-save-discovery]').forEach(button=>{if(savedDiscoveries.some(item=>item.id===button.dataset.saveDiscovery)){button.textContent='✓ SAVED';button.disabled=true;}});
 function saveFieldNote(id,title,kind){if(savedDiscoveries.some(item=>item.id===id)){toast('ALREADY IN YOUR FIELD LOG');return;}savedDiscoveries.push({id,title,kind});persistFavorites();toast('ADDED TO FIELD LOG');}
 $('saveDeepSky')?.addEventListener('click',()=>saveFieldNote('galaxy-'+selectedDeepSky.id,selectedDeepSky.name,'GALAXY'));
 $('saveSkyWorld')?.addEventListener('click',()=>saveFieldNote('planet-'+selectedSkyWorld,selectedSkyWorld,'PLANET'));
