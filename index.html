@@ -64,7 +64,7 @@
 </section>
 <section class="hero"><div class="eyebrow">01 / SOLAR SYSTEM</div><h1>A universe<br>in motion.</h1><p>Travel through our Solar System. Observe worlds shaped by gravity, sunlight and deep time — rendered in interactive three-dimensional space.</p><div class="hero-meta"><div class="meta-item"><b>4.6B</b><small>YEARS OLD</small></div><div class="meta-item"><b>8</b><small>PLANETS</small></div><div class="meta-item"><b>1</b><small>STAR</small></div></div></section>
 <button class="tool-btn panel-reopen-btn" id="panelReopenBtn" type="button" aria-label="Show celestial profile panel">CELESTIAL PROFILE ↗</button>
-<aside class="panel" id="celestialPanel"><div class="panel-head"><span>CELESTIAL PROFILE</span><div class="panel-head-right"><div class="index" id="index">03 / 08</div><button class="panel-collapse-btn" id="panelToggleBtn" type="button" aria-label="Hide celestial profile panel" title="Hide panel">✕</button></div></div><div class="planet-art"><div class="planet-preview" id="planetPreview"></div></div><div class="panel-body"><div class="planet-kicker" id="planetType">TERRESTRIAL PLANET</div><h2 class="planet-title" id="planetName">Earth</h2><p class="planet-desc" id="planetDesc">Our pale blue home, the only world currently known to support life.</p><div class="stats"><div class="stat"><small>DIAMETER</small><b id="diameter">12,742 km</b></div><div class="stat"><small>ORBITAL PERIOD</small><b id="year">365.25 days</b></div><div class="stat"><small>ROTATION</small><b id="day">23h 56m</b></div><div class="stat"><small>KNOWN MOONS</small><b id="moons">1</b></div><div class="stat"><small>DISTANCE FROM SUN</small><b id="distanceFromSun">0.989 AU</b></div><div class="stat"><small>ORBITAL SPEED</small><b id="orbitalSpeed">30.1 km/s</b></div></div><div class="fact"><strong>FIELD NOTE</strong><span id="fact">Earth's atmosphere scatters blue light, giving the planet its familiar colour.</span></div><div class="panel-actions"><button class="tool-btn advanced" id="panelCompareBtn" type="button">COMPARE WORLD →</button></div></div></aside>
+<aside class="panel" id="celestialPanel"><div class="panel-head"><span>CELESTIAL PROFILE</span><div class="panel-head-right"><div class="index" id="index">03 / 08</div><button class="panel-collapse-btn" id="panelToggleBtn" type="button" aria-label="Hide celestial profile panel" title="Hide panel">✕</button></div></div><div class="planet-art"><div class="planet-preview" id="planetPreview"></div></div><div class="panel-body"><div class="planet-kicker" id="planetType">TERRESTRIAL PLANET</div><h2 class="planet-title" id="planetName">Earth</h2><div class="profile-tabs-mount" id="panelProfileTabs"></div><div id="panelExploreCore"><p class="planet-desc" id="planetDesc">Our pale blue home, the only world currently known to support life.</p><div class="stats"><div class="stat"><small>DIAMETER</small><b id="diameter">12,742 km</b></div><div class="stat"><small>ORBITAL PERIOD</small><b id="year">365.25 days</b></div><div class="stat"><small>ROTATION</small><b id="day">23h 56m</b></div><div class="stat"><small>KNOWN MOONS</small><b id="moons">1</b></div><div class="stat"><small>DISTANCE FROM SUN</small><b id="distanceFromSun">0.989 AU</b></div><div class="stat"><small>ORBITAL SPEED</small><b id="orbitalSpeed">30.1 km/s</b></div></div><div class="fact"><strong>FIELD NOTE</strong><span id="fact">Earth's atmosphere scatters blue light, giving the planet its familiar colour.</span></div><div class="panel-actions"><button class="tool-btn advanced" id="panelCompareBtn" type="button">COMPARE WORLD →</button></div></div><div class="profile-shell" id="panelProfileContent"></div><div id="panelRelated"></div></div></aside>
 <div class="hint">DRAG TO ORBIT&nbsp; · &nbsp;SCROLL TO ZOOM&nbsp; · &nbsp;SELECT A WORLD TO INSPECT</div><div class="corner">DISTANCES AND SIZES VISUALLY COMPRESSED<br>TEXTURES: SOLAR SYSTEM SCOPE · CC BY 4.0</div><div class="mobile-note">DRAG TO ROTATE · PINCH TO ZOOM</div>
 <div class="astro-timebar" id="astroTimebar" role="group" aria-label="Astronomical simulation date">
 <div class="astro-time-label"><span>EPHEMERIS DATE</span><b id="simulationDateLabel">LOADING DATE</b></div>
@@ -248,4 +248,21 @@
 <button class="mission-select" type="button" data-mission="europaclipper" aria-pressed="false"><span>06</span><strong>Europa Clipper</strong><small>JUPITER SYSTEM</small></button>
 </nav><article class="mission-detail" id="missionDetail" aria-live="polite"></article></div>
 <div class="mission-source-note"><strong>DATA & SOURCES</strong><span>Mission summaries and milestone dates are based on official NASA mission records. Planned mission phases can change; consult the linked agency pages for current operational status.</span><a id="missionSourceLink" href="https://science.nasa.gov/mission/voyager/" target="_blank" rel="noopener">OPEN OFFICIAL MISSION PAGE ↗</a></div>
-</div></section></body></html>
+</div></section>
+<div class="orbit-profile-modal" id="objectProfileModal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle" aria-hidden="true" hidden>
+<div class="orbit-profile-dialog">
+<div id="profileModalBreadcrumbs"></div>
+<div class="orbit-profile-head">
+<div><div class="orbit-profile-kicker" id="profileModalKicker">SCIENTIFIC PROFILE</div><h2 id="profileModalTitle">Object</h2></div>
+<button class="page-close" id="profileModalClose" type="button" aria-label="Close object profile">✕ &nbsp; CLOSE</button>
+</div>
+<div class="orbit-profile-visual">
+<div class="orbit-profile-orb" id="profileModalOrb" aria-hidden="true"></div>
+<p class="orbit-profile-summary" id="profileModalSummary"></p>
+</div>
+<div class="profile-tabs-mount" id="profileModalTabs"></div>
+<div class="profile-shell" id="profileModalContent"></div>
+<div id="profileModalRelated"></div>
+</div>
+</div>
+</body></html>
