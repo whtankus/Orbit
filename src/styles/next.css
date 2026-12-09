@@ -135,3 +135,117 @@
 .recent-list{display:flex;flex-wrap:wrap;gap:6px}
 .recents[hidden]{display:none}
 @media(max-width:700px){.collection-list{grid-template-columns:1fr}}
+<<<<<<< HEAD
+
+
+/* ---------- ORBIT Unified Design System (Phase 1–3) ---------- */
+.orbit-breadcrumbs{margin-bottom:12px}
+.orbit-breadcrumbs ol{display:flex;flex-wrap:wrap;align-items:center;gap:6px;list-style:none;margin:0;padding:0}
+.orbit-breadcrumbs li{display:inline-flex;align-items:center;gap:6px}
+.orbit-crumb-btn{border:0;background:transparent;padding:2px 4px;border-radius:4px;color:var(--orbit-text-2);font:500 10px var(--font-mono);letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:color .2s}
+.orbit-crumb-btn:hover{color:var(--orbit-accent)}
+.orbit-crumb-btn:focus-visible{outline:2px solid var(--orbit-accent);outline-offset:2px}
+.orbit-crumb-current{font:600 10px var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--orbit-text)}
+.orbit-crumb-sep{font:400 10px var(--font-mono);color:var(--orbit-text-2);opacity:.6}
+
+.orbit-related-bar{display:grid;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--orbit-border)}
+.orbit-related-bar[hidden]{display:none}
+.orbit-related-title{font:500 9px var(--font-mono);letter-spacing:.2em;color:var(--orbit-text-2);text-transform:uppercase}
+.orbit-related-list{display:flex;flex-wrap:wrap;gap:6px}
+.orbit-related-chip{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border:1px solid var(--orbit-border);border-radius:999px;background:var(--orbit-bg);color:var(--orbit-text);font:500 11px var(--font-sans);cursor:pointer;transition:border-color .2s,background .2s}
+.orbit-related-chip:hover{border-color:var(--orbit-border-accent);background:var(--orbit-card)}
+.orbit-related-chip:focus-visible{outline:2px solid var(--orbit-accent);outline-offset:2px}
+.orbit-related-chip small{font:500 8px var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--orbit-accent)}
+
+.orbit-tabs{display:flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid var(--orbit-border);border-radius:10px;background:var(--orbit-bg);margin-bottom:12px}
+.orbit-tab{flex:1 1 auto;min-height:34px;padding:6px 9px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--orbit-text-2);font:500 10px var(--font-mono);letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:background .2s,color .2s,border-color .2s;white-space:nowrap}
+.orbit-tab:hover{color:var(--orbit-text);background:var(--orbit-card)}
+.orbit-tab.active{color:var(--orbit-text);background:var(--orbit-card);border-color:var(--orbit-border-accent)}
+.orbit-tab:focus-visible{outline:2px solid var(--orbit-accent);outline-offset:2px}
+
+.orbit-card{padding:14px;border:1px solid var(--orbit-border);border-radius:12px;background:var(--orbit-bg-2);display:grid;gap:8px}
+.orbit-card-kicker{font:500 9px var(--font-mono);letter-spacing:.18em;color:var(--orbit-accent);text-transform:uppercase}
+.orbit-card-title{margin:0;font:600 15px/1.3 var(--font-display);color:var(--orbit-text)}
+.orbit-card-body{margin:0;font:400 13px/1.6 var(--font-sans);color:var(--orbit-text-2)}
+.orbit-card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+
+.orbit-metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 0}
+.orbit-metric{padding:8px 10px;border:1px solid var(--orbit-border);border-radius:8px;background:var(--orbit-bg)}
+.orbit-metric dt{font:500 8px var(--font-mono);letter-spacing:.16em;color:var(--orbit-text-2);text-transform:uppercase}
+.orbit-metric dd{margin:3px 0 0;font:600 12px var(--font-mono);color:var(--orbit-text)}
+
+.orbit-slider{display:grid;gap:6px;font:500 10px var(--font-mono);letter-spacing:.14em;color:var(--orbit-text-2)}
+.orbit-slider-head{display:flex;justify-content:space-between;align-items:center}
+.orbit-slider output{color:var(--orbit-text)}
+.orbit-slider input{width:100%;accent-color:var(--orbit-accent)}
+
+.orbit-tooltip-wrap{position:relative;display:inline-flex;align-items:center}
+.orbit-tooltip-trigger{width:18px;height:18px;border-radius:50%;border:1px solid var(--orbit-border);background:var(--orbit-bg);color:var(--orbit-text-2);font:600 10px var(--font-mono);cursor:pointer;display:grid;place-items:center}
+.orbit-tooltip-trigger:focus-visible{outline:2px solid var(--orbit-accent);outline-offset:2px}
+.orbit-tooltip{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);width:min(240px,70vw);padding:8px 10px;border:1px solid var(--orbit-border);border-radius:8px;background:var(--orbit-bg-2);color:var(--orbit-text);font:400 11px/1.45 var(--font-sans);box-shadow:0 12px 30px rgba(2,5,12,.45);opacity:0;pointer-events:none;transition:opacity .15s;z-index:40}
+.orbit-tooltip-wrap:hover .orbit-tooltip,.orbit-tooltip-wrap:focus-within .orbit-tooltip{opacity:1}
+
+/* ---------- Educational Object Profile (6-tab system) ---------- */
+.profile-shell{display:grid;gap:12px}
+.profile-tabs-mount .orbit-tabs{margin-bottom:0}
+.profile-stage{display:grid;gap:10px}
+.profile-layer-list{display:grid;gap:6px}
+.profile-layer-btn{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:9px 11px;border:1px solid var(--orbit-border);border-radius:9px;background:var(--orbit-bg);color:var(--orbit-text);text-align:left;cursor:pointer;transition:border-color .2s,background .2s}
+.profile-layer-btn:hover,.profile-layer-btn.active{border-color:var(--orbit-border-accent);background:var(--orbit-card)}
+.profile-layer-btn:focus-visible{outline:2px solid var(--orbit-accent);outline-offset:2px}
+.profile-layer-swatch{width:10px;height:10px;border-radius:50%;flex:none}
+.profile-layer-name{flex:1;font:600 12px var(--font-display)}
+.profile-layer-depth{font:500 10px var(--font-mono);color:var(--orbit-text-2)}
+.profile-layer-detail{padding:10px 12px;border:1px solid var(--orbit-border);border-radius:9px;background:var(--orbit-bg-2);font:400 12px/1.55 var(--font-sans);color:var(--orbit-text-2)}
+.profile-layer-detail strong{display:block;margin-bottom:4px;font:600 12px var(--font-display);color:var(--orbit-text)}
+
+.profile-compare-rows{display:grid;gap:8px}
+.profile-compare-row{display:grid;gap:4px;padding:8px 10px;border:1px solid var(--orbit-border);border-radius:8px;background:var(--orbit-bg)}
+.profile-compare-head{display:flex;justify-content:space-between;gap:8px;font:500 10px var(--font-mono);color:var(--orbit-text-2)}
+.profile-compare-head strong{color:var(--orbit-text)}
+.profile-compare-bars{display:grid;gap:4px}
+.profile-compare-bar{height:5px;border-radius:999px;background:var(--orbit-border);overflow:hidden}
+.profile-compare-bar>span{display:block;height:100%;border-radius:999px;background:var(--orbit-accent)}
+.profile-compare-bar.ref>span{background:var(--orbit-text-2);opacity:.65}
+
+.profile-quiz{display:grid;gap:10px}
+.profile-quiz-q{font:600 13px/1.45 var(--font-display);color:var(--orbit-text);margin:0}
+.profile-quiz-opts{display:grid;gap:6px}
+.orbit-quiz-opt{width:100%;padding:9px 11px;border:1px solid var(--orbit-border);border-radius:8px;background:var(--orbit-bg);color:var(--orbit-text);font:400 12px/1.4 var(--font-sans);text-align:left;cursor:pointer;transition:border-color .2s,background .2s}
+.orbit-quiz-opt:hover:not(:disabled){border-color:var(--orbit-border-accent);background:var(--orbit-card)}
+.orbit-quiz-opt:focus-visible{outline:2px solid var(--orbit-accent);outline-offset:2px}
+.orbit-quiz-opt.correct{border-color:#4cd995;background:#4cd99518}
+.orbit-quiz-opt.wrong{border-color:#ff7b7b;background:#ff7b7b18}
+.profile-quiz-feedback{padding:9px 11px;border-left:2px solid var(--orbit-accent);background:var(--orbit-bg-2);font:400 12px/1.5 var(--font-sans);color:var(--orbit-text-2)}
+.profile-quiz-nav{display:flex;justify-content:space-between;align-items:center;gap:8px}
+
+.profile-source-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border:1px solid var(--orbit-border);border-radius:999px;font:500 9px var(--font-mono);letter-spacing:.14em;color:var(--orbit-text-2);text-transform:uppercase}
+.profile-source-link{color:var(--orbit-accent);font:500 11px var(--font-mono);text-decoration:none}
+.profile-source-link:hover{text-decoration:underline}
+
+/* ---------- Universal Object Profile Modal ---------- */
+.orbit-profile-modal{position:fixed;inset:0;z-index:26;display:grid;place-items:center;padding:20px;background:rgba(3,7,18,.74);backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .22s}
+.orbit-profile-modal.open{opacity:1;pointer-events:auto}
+.orbit-profile-dialog{width:min(680px,96vw);max-height:min(88vh,820px);overflow:auto;padding:20px;border:1px solid var(--orbit-border);border-radius:16px;background:var(--orbit-bg-2);box-shadow:0 28px 80px rgba(0,0,0,.6);display:grid;gap:14px}
+.orbit-profile-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding-bottom:12px;border-bottom:1px solid var(--orbit-border)}
+.orbit-profile-head h2{margin:4px 0 0;font:600 22px/1.2 var(--font-display);color:var(--orbit-text)}
+.orbit-profile-kicker{font:500 9px var(--font-mono);letter-spacing:.2em;color:var(--orbit-accent);text-transform:uppercase}
+.orbit-profile-visual{height:130px;border:1px solid var(--orbit-border);border-radius:12px;background:radial-gradient(circle at 30% 30%,rgba(118,215,255,.16),transparent 65%),var(--orbit-bg);display:flex;align-items:center;gap:16px;padding:14px}
+.orbit-profile-orb{width:76px;height:76px;border-radius:50%;flex:none;border:1px solid var(--orbit-border)}
+.orbit-profile-summary{margin:0;font:400 13px/1.6 var(--font-sans);color:var(--orbit-text-2)}
+
+.page-context-bar{margin-bottom:14px;padding:10px 14px;border:1px solid var(--orbit-border);border-radius:12px;background:var(--orbit-bg-2)}
+.page-context-bar .orbit-breadcrumbs{margin-bottom:0}
+.page-context-bar .orbit-related-bar{margin-top:10px;padding-top:10px}
+
+@media(max-width:700px){
+  .orbit-metric-grid{grid-template-columns:1fr}
+  .orbit-tab{font-size:9px;padding:6px 6px}
+  .orbit-profile-dialog{padding:14px}
+  .orbit-profile-visual{height:auto;flex-direction:column;align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){
+  .orbit-crumb-btn,.orbit-related-chip,.orbit-tab,.profile-layer-btn,.orbit-quiz-opt,.orbit-profile-modal,.orbit-tooltip{transition:none}
+}
+=======
+>>>>>>> origin/main

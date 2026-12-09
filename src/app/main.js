@@ -10,7 +10,14 @@ import {createPlanetarium} from '../planetarium/planetarium.js';
 import {createOrbitMotionEngine} from '../motion/orbit-motion.js';
 import {createObservatoryStore} from '../core/store.js';
 import {createSearchIndex} from '../core/search.js';
+<<<<<<< HEAD
+import {buildCatalog, buildRelationshipGraph} from '../core/catalog.js';
+import {getObjectProfile} from '../core/profiles.js';
+import {renderBreadcrumbs, renderRelatedTopics} from '../ui/components.js';
+import {createObjectProfileView} from '../ui/object-profile.js';
+=======
 import {buildCatalog} from '../core/catalog.js';
+>>>>>>> origin/main
 import {createNavigation} from './navigation.js';
 import {createScheduler} from '../core/scheduler.js';
 import {createEarthPage} from '../earth/earth-page.js';
@@ -18,7 +25,11 @@ const $=id=>document.getElementById(id);
 const motionEngine=createOrbitMotionEngine();
 const observatoryStore=createObservatoryStore();
 const scheduler=createScheduler();
+<<<<<<< HEAD
+let navigation=null,earthPage=null,inlineProfile=null,modalProfile=null;
+=======
 let navigation=null,earthPage=null;
+>>>>>>> origin/main
 function applyOrbitTheme(theme,persist=false){
  const light=theme==='light';
  document.body.classList.toggle('orbit-light',light);
@@ -243,6 +254,16 @@ function selectBody(name,focus=false){if(!data[name])return;selected=name;if(foc
 const panelBody=document.querySelector('#celestialPanel .panel-body');if(panelBody){panelBody.classList.remove('panel-refresh');void panelBody.offsetWidth;panelBody.classList.add('panel-refresh');}
 const preview=$('planetPreview');preview.style.background=d.emissive?'radial-gradient(circle at 40% 38%,#fff2c6,#ffae4b 45%,#9f3e19 100%)':`radial-gradient(circle at 34% 30%,${new THREE.Color(d.color).offsetHSL(0,0,.28).getStyle()},${new THREE.Color(d.color).getStyle()} 58%,#080b12 100%)`;preview.style.boxShadow=d.emissive?'0 0 34px #ffb75c88':'inset -15px -9px 20px #000b,0 0 28px #91cfff20';preview.style.borderRadius='50%';preview.style.outline=d.ring?'2px solid #c8b38a':'none';preview.style.outlineOffset=d.ring?'8px':'0';$('bodyStrip').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.name===name));
 updateSelectedEphemerisStats(true);
+if(inlineProfile){
+ const bodyId='body:'+name;
+ const exploreCore=$('panelExploreCore');
+ if(exploreCore)exploreCore.hidden=false;
+ inlineProfile.setObject(bodyId,{
+  relations:relationshipGraph.getRelated(bodyId,6),
+  initialTab:'explore',
+  onTabChange:(tab)=>{if(exploreCore)exploreCore.hidden=(tab!=='explore');}
+ });
+}
 if(focus){const obj=name==='Sun'?sun:planetObjects[name].group;const target=obj.getWorldPosition(new THREE.Vector3());const dir=new THREE.Vector3().subVectors(camera.position,controls.target).normalize();const distance=name==='Sun'?15:Math.max(7,d.radius*7.2);const destination=target.clone().add(dir.multiplyScalar(distance));animateCamera(destination,target);}}
 let cameraTween=null;function animateCamera(position,target){soundEffect('travel');cameraTween={from:camera.position.clone(),to:position,fromTarget:controls.target.clone(),toTarget:target.clone(),start:performance.now(),duration:1050};}
 function resetView(){cameraTween=null;camera.position.set(0,25,43);controls.target.set(0,0,0);controls.update();selectBody('Earth');toast('FULL SYSTEM VIEW RESTORED')}
@@ -374,8 +395,18 @@ $('panelCompareBtn')?.addEventListener('click',()=>{
  }
  openPage('compare');
 });
+<<<<<<< HEAD
+/* ORBIT next-generation navigation: eleven destinations, object search and recents. */
+const catalog=buildCatalog();
+const catalogById=new Map(catalog.map(entry=>[entry.id,entry]));
+const relationshipGraph=buildRelationshipGraph(catalog);
+const searchIndex=createSearchIndex(catalog);
+const navButtons=[...document.querySelectorAll('[data-page]:not(.dest-item)')];
+function openPage(which){const active=!!which&&which!=='explore';syncNavigation(which);if(active)dismissLanding(null);isOverlayOpen=active;if(!active)clock.start();earthPage?.setOpen(which==='earth');scheduler.wake();motionEngine.setSectionAtmosphere(which||'explore');document.querySelectorAll('.page-overlay').forEach(p=>{const visible=active&&p.id===which+'Page';p.classList.toggle('open',visible);p.setAttribute('aria-hidden',String(!visible));});document.querySelector('.ui').classList.toggle('page-mode',active);navButtons.forEach(b=>{const selected=b.dataset.page===(which||'explore');b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));});if(which==='sky')drawSkyChart();if(which==='compare')renderPlanetComparison();renderPageContextBar(which);if(which==='history'||which==='research'||which==='compare'||which==='discover'||which==='missions')soundEffect('history');const pageTrack={explore:'solar',compare:'solar',history:'chronicle',sky:'planetarium',research:'galaxy'}[which||'explore'];const activePageTrack=which==='discover'?'galaxy':pageTrack;if(activePageTrack&&soundtracks[activePageTrack]&&musicTimer&&activeTrack!==activePageTrack){stopMusicTrack();activeTrack=activePageTrack;musicTimer=setInterval(soundtrackPulse,soundtracks[activeTrack].interval);soundtrackPulse();updateTrackUI();}}
+=======
 const navButtons=[...document.querySelectorAll('[data-page]:not(.dest-item)')];
 function openPage(which){const active=!!which&&which!=='explore';syncNavigation(which);if(active)dismissLanding(null);isOverlayOpen=active;if(!active)clock.start();earthPage?.setOpen(which==='earth');scheduler.wake();motionEngine.setSectionAtmosphere(which||'explore');document.querySelectorAll('.page-overlay').forEach(p=>{const visible=active&&p.id===which+'Page';p.classList.toggle('open',visible);p.setAttribute('aria-hidden',String(!visible));});document.querySelector('.ui').classList.toggle('page-mode',active);navButtons.forEach(b=>{const selected=b.dataset.page===(which||'explore');b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));});if(which==='sky')drawSkyChart();if(which==='compare')renderPlanetComparison();if(which==='history'||which==='research'||which==='compare'||which==='discover'||which==='missions')soundEffect('history');const pageTrack={explore:'solar',compare:'solar',history:'chronicle',sky:'planetarium',research:'galaxy'}[which||'explore'];const activePageTrack=which==='discover'?'galaxy':pageTrack;if(activePageTrack&&soundtracks[activePageTrack]&&musicTimer&&activeTrack!==activePageTrack){stopMusicTrack();activeTrack=activePageTrack;musicTimer=setInterval(soundtrackPulse,soundtracks[activeTrack].interval);soundtrackPulse();updateTrackUI();}}
+>>>>>>> origin/main
 
 const missionProfiles={
  voyager1:{name:'Voyager 1',destination:'INTERSTELLAR SPACE',status:'INTERSTELLAR · DATA INTERRUPTION',summary:'Launched in 1977, Voyager 1 used gravity assists at Jupiter and Saturn before continuing outward. It crossed the heliopause in 2012 and reached one light-day from Earth on 18 November 2026. NASA reported that science and engineering data transmission stopped on 14 November; engineers are investigating while the spacecraft continues transmitting a carrier signal.',launch:'05 SEP 1977',agency:'NASA',distance:'Interstellar mission',link:'https://science.nasa.gov/mission/voyager/',objectives:['Study the giant planets and their moons during close flybys.','Measure magnetic fields, energetic particles and plasma beyond the heliosphere.','Carry the Golden Record as a message from Earth.'],milestones:[['05 SEP 1977','Launch from Cape Canaveral'],['05 MAR 1979','Jupiter closest approach'],['12 NOV 1980','Saturn closest approach'],['25 AUG 2012','Crossed the heliopause into interstellar space'],['18 NOV 2026','Reached one light-day from Earth']],note:'One light-day is a distance of about 25.9 billion kilometres, not a travel time. As of 19 November 2026, NASA had not received science or engineering data since 14 November and was investigating the interruption.'},
@@ -388,7 +419,9 @@ const missionProfiles={
 function renderMission(key='voyager1'){
  const mission=missionProfiles[key];if(!mission||!$('missionDetail'))return;
  document.querySelectorAll('[data-mission]').forEach(button=>{const active=button.dataset.mission===key;button.classList.toggle('active',active);button.setAttribute('aria-pressed',String(active));});
- $('missionDetail').innerHTML='<div class="mission-detail-top"><div><span class="mission-destination">'+mission.destination+'</span><h3>'+mission.name+'</h3><p>'+mission.summary+'</p></div><span class="mission-status">'+mission.status+'</span></div><div class="mission-facts"><div><small>LAUNCH</small><strong>'+mission.launch+'</strong></div><div><small>AGENCY</small><strong>'+mission.agency+'</strong></div><div><small>DESTINATION</small><strong>'+mission.distance+'</strong></div></div><div class="mission-content-grid"><section><h4>MISSION OBJECTIVES</h4><ul>'+mission.objectives.map(item=>'<li>'+item+'</li>').join('')+'</ul></section><section><h4>KEY MILESTONES</h4><ol class="mission-timeline">'+mission.milestones.map(item=>'<li><time>'+item[0]+'</time><span>'+item[1]+'</span></li>').join('')+'</ol></section></div><p class="mission-caveat">'+mission.note+'</p>';
+ $('missionDetail').innerHTML='<div class="mission-detail-top"><div><span class="mission-destination">'+mission.destination+'</span><h3>'+mission.name+'</h3><p>'+mission.summary+'</p></div><span class="mission-status">'+mission.status+'</span></div><div class="mission-facts"><div><small>LAUNCH</small><strong>'+mission.launch+'</strong></div><div><small>AGENCY</small><strong>'+mission.agency+'</strong></div><div><small>DESTINATION</small><strong>'+mission.distance+'</strong></div></div><div class="mission-content-grid"><section><h4>MISSION OBJECTIVES</h4><ul>'+mission.objectives.map(item=>'<li>'+item+'</li>').join('')+'</ul></section><section><h4>KEY MILESTONES</h4><ol class="mission-timeline">'+mission.milestones.map(item=>'<li><time>'+item[0]+'</time><span>'+item[1]+'</span></li>').join('')+'</ol></section></div><p class="mission-caveat">'+mission.note+'</p><div class="orbit-card-actions"><button class="tool-btn advanced" id="missionProfileBtn" type="button">INSPECT 6-TAB PROFILE →</button></div><div id="missionRelated"></div>';
+ $('missionProfileBtn')?.addEventListener('click',()=>openObjectProfile('mission:'+key));
+ if(typeof relationshipGraph!=='undefined')renderRelatedTopics($('missionRelated'),relationshipGraph.getRelated('mission:'+key,5),(target)=>navigateTopic(target));
  $('missionDetail').classList.remove('mission-fade');void $('missionDetail').offsetWidth;$('missionDetail').classList.add('mission-fade');
  $('missionSourceLink').href=mission.link;
 }
@@ -397,10 +430,13 @@ renderMission();
 
 function closePages(){openPage(null)}
 navButtons.forEach(b=>b.addEventListener('click',()=>openPage(b.dataset.page)));
+<<<<<<< HEAD
+=======
 /* ORBIT next-generation navigation: eleven destinations, object search and recents. */
 const catalog=buildCatalog();
 const catalogById=new Map(catalog.map(entry=>[entry.id,entry]));
 const searchIndex=createSearchIndex(catalog);
+>>>>>>> origin/main
 const destPages={solar:'explore',earth:'earth',sky:'sky',deep:'discover',missions:'missions',history:'history',compare:'compare',research:'research',discover:'discover'};
 let pendingDiscoverDest=null;
 function syncNavigation(which){
@@ -446,8 +482,132 @@ navigation=createNavigation({index:searchIndex,byId:id=>catalogById.get(id),getR
 navigation.setActive(document.body.classList.contains('landing-active')?'home':'solar');
 earthPage=createEarthPage({scheduler,textureBase,store:observatoryStore,toast});
 
+<<<<<<< HEAD
+function navigateTopic(targetOrAction){
+ if(!targetOrAction)return;
+ closeObjectProfile();
+ if(targetOrAction.id){
+  if(getObjectProfile(targetOrAction.id)&&!targetOrAction.id.startsWith('body:')&&!targetOrAction.id.startsWith('dest:')&&!targetOrAction.id.startsWith('concept:')){
+   openObjectProfile(targetOrAction.id);
+   return;
+  }
+  openCatalogEntry(targetOrAction);
+  return;
+ }
+ if(targetOrAction.type==='home'){showLanding();return;}
+ if(targetOrAction.type==='page'){
+  if(targetOrAction.page==='explore'){dismissLanding();if(isOverlayOpen)closePages();return;}
+  openPage(targetOrAction.page);
+  scrollToAnchor(targetOrAction.anchor);
+ }
+}
+
+function renderPageContextBar(which){
+ if(!which||which==='explore')return;
+ const pageEl=$(which+'Page');
+ const shell=pageEl?.querySelector('.page-shell');
+ if(!shell)return;
+ let bar=shell.querySelector('.page-context-bar');
+ if(!bar){
+  bar=document.createElement('div');
+  bar.className='page-context-bar';
+  const crumbs=document.createElement('div');crumbs.className='page-crumbs-mount';
+  const rel=document.createElement('div');rel.className='page-related-mount';
+  bar.append(crumbs,rel);
+  const topline=shell.querySelector('.page-topline');
+  if(topline&&topline.nextSibling)shell.insertBefore(bar,topline.nextSibling);
+  else shell.prepend(bar);
+ }
+ const destId='dest:'+(which==='discover'?(pendingDiscoverDest||'deep'):which);
+ const destEntry=catalogById.get(destId)||catalogById.get('dest:'+which);
+ const trail=[
+  {label:'ORBIT',action:{type:'page',page:'explore'}},
+  {label:destEntry?.title||which.toUpperCase()}
+ ];
+ renderBreadcrumbs(bar.querySelector('.page-crumbs-mount'),trail,(item)=>navigateTopic(item.action));
+ const rels=relationshipGraph.getRelated(destEntry?.id||('dest:'+which),6);
+ renderRelatedTopics(bar.querySelector('.page-related-mount'),rels,(target)=>navigateTopic(target));
+}
+
+function closeObjectProfile(){
+ const modal=$('objectProfileModal');
+ if(!modal)return;
+ modal.classList.remove('open');
+ modal.setAttribute('aria-hidden','true');
+ modal.hidden=true;
+}
+
+function openObjectProfile(id,initialTab='explore'){
+ const profile=getObjectProfile(id);
+ const modal=$('objectProfileModal');
+ if(!profile||!modal)return;
+ observatoryStore.touchRecent({id,title:profile.title,kind:profile.kind});
+ $('profileModalKicker').textContent=profile.kicker||profile.kind.toUpperCase();
+ $('profileModalTitle').textContent=profile.title;
+ $('profileModalSummary').textContent=profile.summary;
+ const orb=$('profileModalOrb');
+ if(orb){
+  orb.style.background=profile.visual?.gradient||'radial-gradient(circle at 35% 35%, #76d7ff, #1d395d 70%)';
+  orb.style.outline=profile.visual?.ring?`2px solid ${profile.visual.ring}`:'none';
+  orb.style.outlineOffset=profile.visual?.ring?'6px':'0';
+ }
+ modal.hidden=false;
+ modal.setAttribute('aria-hidden','false');
+ requestAnimationFrame(()=>modal.classList.add('open'));
+ const entry=catalogById.get(id);
+ const trail=[
+  {label:'ORBIT',action:{type:'page',page:'explore'}},
+  {label:profile.kind,action:entry?.action?.type==='mission'?{type:'page',page:'missions'}:{type:'page',page:entry?.action?.page||'explore'}},
+  {label:profile.title}
+ ];
+ modalProfile.setObject(id,{
+  trail,
+  relations:relationshipGraph.getRelated(id,6),
+  initialTab
+ });
+}
+
+inlineProfile=createObjectProfileView({
+ tabsMount:$('panelProfileTabs'),
+ contentMount:$('panelProfileContent'),
+ relatedMount:$('panelRelated'),
+ onNavigateTopic:navigateTopic,
+ isSaved:id=>observatoryStore.isSaved(id),
+ onSaveObject:(id,p)=>{observatoryStore.save({id,title:p.title,kind:p.kind});renderFavorites();syncSaveButtons();toast('SAVED TO PERSONAL OBSERVATORY');},
+ onCompare:(id)=>{if(id.startsWith('body:')){const name=id.slice(5);if(compareA&&compareB){compareA.value=name;compareB.value=name==='Earth'?'Mars':'Earth';renderPlanetComparison();}openPage('compare');}},
+ onQuizComplete:()=>toast('CONCEPT CHECK COMPLETED')
+});
+
+modalProfile=createObjectProfileView({
+ tabsMount:$('profileModalTabs'),
+ contentMount:$('profileModalContent'),
+ breadcrumbsMount:$('profileModalBreadcrumbs'),
+ relatedMount:$('profileModalRelated'),
+ onNavigateTopic:navigateTopic,
+ isSaved:id=>observatoryStore.isSaved(id),
+ onSaveObject:(id,p)=>{observatoryStore.save({id,title:p.title,kind:p.kind});renderFavorites();syncSaveButtons();toast('SAVED TO PERSONAL OBSERVATORY');},
+ onCompare:(id)=>{closeObjectProfile();if(id.startsWith('body:')){const name=id.slice(5);if(compareA&&compareB){compareA.value=name;compareB.value=name==='Earth'?'Mars':'Earth';renderPlanetComparison();}}openPage('compare');},
+ onQuizComplete:()=>toast('CONCEPT CHECK COMPLETED')
+});
+
+$('profileModalClose')?.addEventListener('click',closeObjectProfile);
+$('objectProfileModal')?.addEventListener('click',(e)=>{if(e.target===$('objectProfileModal'))closeObjectProfile();});
+
+{
+ const bodyId='body:'+selected;
+ const exploreCore=$('panelExploreCore');
+ if(exploreCore)exploreCore.hidden=false;
+ inlineProfile.setObject(bodyId,{
+  relations:relationshipGraph.getRelated(bodyId,6),
+  initialTab:'explore',
+  onTabChange:(tab)=>{if(exploreCore)exploreCore.hidden=(tab!=='explore');}
+ });
+}
+
+=======
+>>>>>>> origin/main
 document.querySelectorAll('[data-close-page]').forEach(b=>b.addEventListener('click',closePages));
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closePages()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('objectProfileModal')?.classList.contains('open'))closeObjectProfile();else closePages();}});
 // Add subtle instrument HUD effects without obstructing 3D selection.
 const hudReticle=document.createElement('div');hudReticle.id='hudReticle';hudReticle.innerHTML='<span></span><i></i>';hudReticle.style.cssText='position:fixed;left:50%;top:50%;width:28px;height:28px;transform:translate(-50%,-50%);z-index:2;pointer-events:none;opacity:.26;border:1px solid #9edcff55;border-radius:50%;box-shadow:0 0 20px #73cfff16';hudReticle.firstElementChild.style.cssText='position:absolute;width:3px;height:3px;background:#bceaff;border-radius:50%;left:50%;top:50%;transform:translate(-50%,-50%)';hudReticle.lastElementChild.style.cssText='position:absolute;inset:-7px;border:1px dashed #9edcff30;border-radius:50%';document.body.append(hudReticle);
 // Procedural cloud deck over Earth.
