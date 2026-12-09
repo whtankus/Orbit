@@ -1,0 +1,744 @@
+/* ==========================================================================
+   ORBIT — THE LIVING UNIVERSE
+   Cosmic Identity Design System, Animation Language & Destination Upgrades
+   ========================================================================== */
+
+:root {
+  /* Core Cosmic Palette */
+  --lu-void: #05070D;
+  --lu-deep: #080D19;
+  --lu-navy: #101A30;
+  --lu-blue: #477BFF;
+  --lu-cyan: #64DDF5;
+  --lu-violet: #9275F5;
+  --lu-white: #F1F5FF;
+  --lu-silver: #8792A8;
+  --lu-aurora: #80D6B0;
+  --lu-gold: #F6C96B;
+
+  /* Map onto ORBIT semantic tokens */
+  --orbit-bg: var(--lu-void);
+  --orbit-bg-2: var(--lu-deep);
+  --orbit-card: var(--lu-navy);
+  --orbit-accent: var(--lu-cyan);
+  --orbit-accent-2: var(--lu-violet);
+  --orbit-blue: var(--lu-blue);
+  --orbit-aurora: var(--lu-aurora);
+  --orbit-gold: var(--lu-gold);
+  --orbit-text: var(--lu-white);
+  --orbit-text-2: var(--lu-silver);
+  --orbit-border: rgba(135, 146, 168, 0.2);
+  --orbit-border-accent: rgba(100, 221, 245, 0.42);
+
+  /* Lighting, Elevation & Motion Tokens */
+  --lu-shadow-card: 0 20px 54px rgba(2, 4, 10, 0.56);
+  --lu-shadow-elevated: 0 28px 72px rgba(2, 4, 10, 0.72), 0 0 0 1px rgba(100, 221, 245, 0.16);
+  --lu-glass: rgba(8, 13, 25, 0.76);
+  --ease-cosmic: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-stellar: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 180ms;
+  --dur-med: 340ms;
+  --dur-slow: 720ms;
+}
+
+body.orbit-light {
+  --orbit-bg: #F4F7FC;
+  --orbit-bg-2: #FFFFFF;
+  --orbit-card: #EBF1FA;
+  --orbit-accent: #1F5EFF;
+  --orbit-accent-2: #6D4AE6;
+  --orbit-text: #0C1426;
+  --orbit-text-2: #4A5873;
+  --orbit-border: rgba(15, 29, 58, 0.14);
+  --orbit-border-accent: rgba(31, 94, 255, 0.38);
+  --lu-glass: rgba(255, 255, 255, 0.86);
+  --lu-shadow-card: 0 16px 40px rgba(15, 29, 58, 0.08);
+  --lu-shadow-elevated: 0 22px 54px rgba(15, 29, 58, 0.14);
+}
+
+/* ==========================================================================
+   UNIQUE ANIMATION LANGUAGE (12 Signature Effects)
+   ========================================================================== */
+
+/* A. Stellar Reveal */
+@keyframes luStellarReveal {
+  from { opacity: 0; transform: translateY(14px); filter: brightness(1.15); }
+  to { opacity: 1; transform: none; filter: brightness(1); }
+}
+.lu-stellar-reveal,
+.orbit-reveal.orbit-in-view {
+  animation: luStellarReveal var(--dur-slow) var(--ease-cosmic) both;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+
+/* B. Nebula Drift */
+@keyframes luNebulaDrift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.55; }
+  50% { transform: translate3d(18px, -12px, 0) scale(1.04); opacity: 0.78; }
+}
+.lu-nebula-drift {
+  animation: luNebulaDrift 22s ease-in-out infinite;
+}
+
+/* C. Orbital Motion */
+@keyframes luOrbitalMotion {
+  to { transform: rotate(360deg); }
+}
+.lu-orbital-motion {
+  animation: luOrbitalMotion 14s linear infinite;
+}
+
+/* D. Gravity Pull (driven by --mag-x / --mag-y from orbit-motion.js) */
+.lu-gravity-pull {
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+  transition: transform var(--dur-fast) var(--ease-cosmic);
+}
+
+/* E. Supernova Flash */
+@keyframes luSupernovaFlash {
+  0% { box-shadow: 0 0 0 0 rgba(100, 221, 245, 0.55); }
+  100% { box-shadow: 0 0 0 22px rgba(100, 221, 245, 0); }
+}
+.lu-flash-active {
+  animation: luSupernovaFlash 620ms var(--ease-stellar) 1;
+}
+
+/* F. Cosmic Portal (Destination Transition) */
+.lu-portal {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(circle at var(--atmos-glow-x, 50%) 45%, rgba(100, 221, 245, 0.22), rgba(71, 123, 255, 0.12) 28%, rgba(5, 7, 13, 0.86) 72%);
+  transform: scale(0.96);
+  transition: opacity 280ms var(--ease-cosmic), transform 360ms var(--ease-cosmic);
+}
+.lu-portal.active {
+  opacity: 1;
+  transform: scale(1.02);
+}
+
+/* G. Constellation Draw */
+@keyframes luConstellationDraw {
+  from { stroke-dashoffset: 180; opacity: 0.2; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}
+.lu-constellation-draw {
+  stroke-dasharray: 180;
+  animation: luConstellationDraw 1.1s var(--ease-cosmic) both;
+}
+
+/* H. Quantum Pulse */
+@keyframes luQuantumPulse {
+  0%, 100% { transform: scale(1); opacity: 0.9; box-shadow: 0 0 0 0 rgba(100, 221, 245, 0.45); }
+  50% { transform: scale(1.18); opacity: 1; box-shadow: 0 0 0 6px rgba(100, 221, 245, 0); }
+}
+.lu-quantum-pulse,
+.landing-dot,
+.dest-dot,
+.live-dot {
+  animation: luQuantumPulse 2.8s ease-in-out infinite;
+}
+
+/* I. Aurora Flow */
+@keyframes luAuroraFlow {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+.lu-aurora {
+  background-image: linear-gradient(120deg, rgba(71, 123, 255, 0.12), rgba(100, 221, 245, 0.14), rgba(146, 117, 245, 0.12));
+  background-size: 200% 200%;
+  animation: luAuroraFlow 14s ease-in-out infinite;
+}
+
+/* J. Telescope Focus */
+@keyframes luTelescopeFocus {
+  from { opacity: 0.35; filter: blur(6px); transform: scale(1.02); }
+  to { opacity: 1; filter: blur(0); transform: scale(1); }
+}
+.lu-telescope-focus {
+  animation: luTelescopeFocus 680ms var(--ease-cosmic) both;
+}
+
+/* K. Event Horizon */
+@keyframes luEventHorizon {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.55; }
+  50% { transform: translate(-50%, -50%) scale(1.06); opacity: 0.9; }
+}
+.bh-photon-ring {
+  animation: luEventHorizon 5.4s ease-in-out infinite;
+}
+
+/* L. Celestial Parallax */
+[data-depth] {
+  transform: translate3d(0, var(--depth-y, 0px), 0);
+  will-change: transform;
+}
+
+/* ==========================================================================
+   SCROLL PROGRESS & CINEMATIC NAVIGATION
+   ========================================================================== */
+.lu-scroll-progress {
+  position: fixed;
+  top: var(--topbar-size, 72px);
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 2px;
+  z-index: 12;
+  background: rgba(135, 146, 168, 0.12);
+  pointer-events: none;
+  margin: 0;
+  border-radius: 0;
+  overflow: hidden;
+  display: none;
+}
+.page-overlay.open .lu-scroll-progress {
+  display: block;
+}
+@media (max-width: 560px) {
+  .lu-scroll-progress {
+    top: 62px;
+  }
+}
+.lu-scroll-progress::after {
+  content: '';
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, var(--lu-blue), var(--lu-cyan), var(--lu-violet));
+  transform-origin: left center;
+  transform: scaleX(var(--scroll-progress, 0));
+}
+
+.top {
+  background: var(--lu-glass);
+  border-bottom: 1px solid var(--orbit-border);
+  backdrop-filter: blur(14px);
+}
+.dest-trigger {
+  position: relative;
+  overflow: hidden;
+  transition: border-color var(--dur-fast) var(--ease-cosmic), background var(--dur-fast), transform var(--dur-fast);
+}
+.dest-trigger:hover {
+  transform: translateY(-1px);
+  border-color: var(--orbit-border-accent);
+}
+.dest-item {
+  transition: background var(--dur-fast), border-color var(--dur-fast), transform var(--dur-fast) var(--ease-cosmic);
+}
+.dest-item:hover {
+  transform: translateX(3px);
+}
+.dest-item.active::before {
+  background: linear-gradient(180deg, var(--lu-cyan), var(--lu-blue), var(--lu-violet));
+  box-shadow: 0 0 10px rgba(100, 221, 245, 0.55);
+}
+
+/* ==========================================================================
+   PREMIUM BUTTON LANGUAGE (5 Purposeful Variants)
+   ========================================================================== */
+.tool-btn,
+.top-btn,
+.page-close,
+.landing-cta,
+.landing-secondary {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform var(--dur-fast) var(--ease-cosmic),
+    border-color var(--dur-fast) ease,
+    background var(--dur-fast) ease,
+    box-shadow var(--dur-med) var(--ease-cosmic),
+    color var(--dur-fast) ease;
+}
+.tool-btn:active:not(:disabled),
+.top-btn:active:not(:disabled),
+.page-close:active:not(:disabled),
+.landing-cta:active:not(:disabled),
+.landing-secondary:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+}
+.tool-btn:disabled,
+.top-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+/* 1. Stellar Button — soft light sweep on hover */
+.lu-btn-stellar::after,
+.landing-secondary::after,
+.page-close::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 20%, rgba(100, 221, 245, 0.2) 50%, transparent 80%);
+  transform: translateX(-110%);
+  transition: transform 520ms var(--ease-cosmic);
+  pointer-events: none;
+}
+.lu-btn-stellar:hover::after,
+.landing-secondary:hover::after,
+.page-close:hover::after {
+  transform: translateX(110%);
+}
+.lu-btn-stellar:hover,
+.landing-secondary:hover {
+  transform: translateY(-1px);
+  border-color: var(--orbit-border-accent);
+  box-shadow: 0 8px 24px rgba(71, 123, 255, 0.16);
+}
+
+/* 2. Orbit Button — tiny rotating orbital indicator */
+.lu-btn-orbit {
+  padding-left: 28px !important;
+}
+.lu-btn-orbit::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  border: 1px solid rgba(100, 221, 245, 0.45);
+  border-top-color: var(--lu-cyan);
+  transition: transform var(--dur-med) var(--ease-cosmic);
+}
+.lu-btn-orbit:hover::before {
+  animation: luOrbitalMotion 1.6s linear infinite;
+}
+
+/* 3. Nebula Button — subtle atmospheric gradient shift */
+.lu-btn-nebula {
+  background: linear-gradient(135deg, rgba(71, 123, 255, 0.18), rgba(146, 117, 245, 0.16), rgba(100, 221, 245, 0.14));
+  background-size: 200% 200%;
+  border-color: rgba(146, 117, 245, 0.4);
+}
+.lu-btn-nebula:hover {
+  background-position: 100% 50%;
+  border-color: var(--orbit-border-accent);
+  transform: translateY(-1px);
+}
+
+/* 4. Magnetic Button — bounded pointer pull */
+.lu-btn-magnetic {
+  transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+}
+
+/* 5. Launch Button — expanding light ring on activation */
+.lu-btn-launch,
+.landing-cta {
+  background: linear-gradient(135deg, var(--lu-blue), #2e5ce6 55%, #1d3f9e);
+  color: #F1F5FF;
+  border: 1px solid rgba(100, 221, 245, 0.45);
+  box-shadow: 0 12px 34px rgba(71, 123, 255, 0.28);
+}
+.lu-btn-launch:hover,
+.landing-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 42px rgba(71, 123, 255, 0.42), 0 0 0 1px rgba(100, 221, 245, 0.6);
+}
+.lu-btn-launch:active,
+.landing-cta:active {
+  animation: luSupernovaFlash 520ms var(--ease-stellar) 1;
+}
+
+/* ==========================================================================
+   HOMEPAGE — ORBIT: THE LIVING UNIVERSE
+   ========================================================================== */
+.landing-screen {
+  overflow-x: hidden;
+  overflow-y: auto;
+  align-items: flex-start;
+  padding: 96px clamp(18px, 4vw, 56px) 56px;
+  background:
+    radial-gradient(ellipse at 72% 18%, rgba(71, 123, 255, 0.18), transparent 46%),
+    radial-gradient(ellipse at 22% 72%, rgba(146, 117, 245, 0.12), transparent 44%),
+    linear-gradient(180deg, rgba(5, 7, 13, 0.72) 0%, rgba(8, 13, 25, 0.9) 100%);
+}
+body.orbit-light .landing-screen {
+  background:
+    radial-gradient(ellipse at 72% 18%, rgba(31, 94, 255, 0.12), transparent 48%),
+    linear-gradient(180deg, rgba(244, 247, 252, 0.92) 0%, rgba(235, 241, 250, 0.98) 100%);
+}
+body.orbit-light .landing-secondary,
+body.orbit-light .landing-quick-nav button {
+  background: var(--orbit-bg-2);
+  color: var(--orbit-text);
+  border-color: var(--orbit-border);
+}
+body.orbit-light .landing-secondary:hover,
+body.orbit-light .landing-quick-nav button:hover {
+  background: var(--orbit-card);
+  border-color: var(--orbit-border-accent);
+}
+body.orbit-light .page-overlay {
+  background: radial-gradient(ellipse at 70% 15%, rgba(31, 94, 255, 0.08), transparent 46%), rgba(244, 247, 252, 0.96);
+}
+body.orbit-light .mission-detail,
+body.orbit-light .mission-select {
+  background: var(--orbit-bg-2);
+  color: var(--orbit-text);
+  border-color: var(--orbit-border);
+}
+body.orbit-light .mission-select.active {
+  background: var(--orbit-card);
+  border-color: var(--orbit-border-accent);
+}
+body.orbit-light .mission-detail h3,
+body.orbit-light .mission-detail p,
+body.orbit-light .mission-facts strong,
+body.orbit-light .mission-content-grid h4,
+body.orbit-light .mission-content-grid li {
+  color: var(--orbit-text);
+}
+body.orbit-light .mission-timeline time,
+body.orbit-light .mission-destination {
+  color: var(--orbit-accent);
+}
+.landing-universe-shell {
+  width: min(1240px, 100%);
+  max-width: 100%;
+  margin: 0 auto;
+  display: grid;
+  gap: 54px;
+}
+.landing-content {
+  max-width: 780px;
+}
+.landing-title {
+  font-size: clamp(38px, 5.6vw, 72px);
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+  color: var(--orbit-text);
+}
+.landing-lead {
+  font-size: clamp(15px, 1.4vw, 18px);
+  line-height: 1.65;
+  color: var(--orbit-text-2);
+  max-width: 640px;
+}
+
+.lu-home-section {
+  display: grid;
+  gap: 18px;
+}
+.lu-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--orbit-border);
+}
+.lu-section-head h2 {
+  margin: 4px 0 0;
+  font: 600 clamp(22px, 2.5vw, 32px)/1.12 var(--font-display);
+  letter-spacing: -0.03em;
+  color: var(--orbit-text);
+}
+.lu-section-head p {
+  margin: 0;
+  max-width: 460px;
+  font: 400 13px/1.6 var(--font-sans);
+  color: var(--orbit-text-2);
+}
+
+/* Featured Destinations Asymmetric Mosaic */
+.lu-dest-mosaic {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 14px;
+}
+.lu-dest-tile {
+  grid-column: span 4;
+  padding: 20px;
+  border: 1px solid var(--orbit-border);
+  border-radius: 14px;
+  background: linear-gradient(155deg, rgba(16, 26, 48, 0.72), rgba(8, 13, 25, 0.88));
+  box-shadow: var(--lu-shadow-card);
+  text-align: left;
+  display: grid;
+  gap: 10px;
+  align-content: space-between;
+  position: relative;
+  overflow: hidden;
+  transition: transform var(--dur-med) var(--ease-cosmic), border-color var(--dur-fast), box-shadow var(--dur-med);
+}
+body.orbit-light .lu-dest-tile {
+  background: var(--orbit-bg-2);
+}
+.lu-dest-tile.featured {
+  grid-column: span 6;
+}
+.lu-dest-tile:hover {
+  transform: translateY(-3px);
+  border-color: var(--orbit-border-accent);
+  box-shadow: var(--lu-shadow-elevated);
+}
+.lu-dest-tile small {
+  font: 500 9px var(--font-mono);
+  letter-spacing: 0.2em;
+  color: var(--orbit-accent);
+}
+.lu-dest-tile h3 {
+  margin: 0;
+  font: 600 20px/1.2 var(--font-display);
+  color: var(--orbit-text);
+}
+.lu-dest-tile p {
+  margin: 0;
+  font: 400 13px/1.55 var(--font-sans);
+  color: var(--orbit-text-2);
+}
+.lu-dest-tile-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 8px;
+  border-top: 1px solid var(--orbit-border);
+  font: 500 10px var(--font-mono);
+  letter-spacing: 0.14em;
+  color: var(--orbit-text-2);
+}
+
+/* Cosmic Discovery + Featured Science Split */
+.lu-spotlight-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 16px;
+}
+.lu-discovery-spotlight {
+  padding: 24px;
+  border: 1px solid var(--orbit-border-accent);
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(16, 26, 48, 0.86), rgba(8, 13, 25, 0.92));
+  display: grid;
+  gap: 14px;
+  align-content: space-between;
+  box-shadow: var(--lu-shadow-card);
+}
+body.orbit-light .lu-discovery-spotlight {
+  background: var(--orbit-bg-2);
+}
+.lu-discovery-spotlight h3 {
+  margin: 0;
+  font: 600 24px/1.2 var(--font-display);
+  color: var(--orbit-text);
+}
+.lu-discovery-spotlight p {
+  margin: 0;
+  font: 400 14px/1.65 var(--font-sans);
+  color: var(--orbit-text-2);
+}
+.lu-science-list {
+  display: grid;
+  gap: 10px;
+}
+.lu-science-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 15px 16px;
+  border: 1px solid var(--orbit-border);
+  border-radius: 12px;
+  background: var(--orbit-bg-2);
+  text-align: left;
+  transition: transform var(--dur-fast) var(--ease-cosmic), border-color var(--dur-fast), background var(--dur-fast);
+}
+.lu-science-item:hover {
+  transform: translateX(4px);
+  border-color: var(--orbit-border-accent);
+  background: var(--orbit-card);
+}
+.lu-science-item small {
+  display: block;
+  font: 500 9px var(--font-mono);
+  letter-spacing: 0.18em;
+  color: var(--orbit-accent-2);
+}
+.lu-science-item strong {
+  display: block;
+  margin-top: 3px;
+  font: 600 15px var(--font-display);
+  color: var(--orbit-text);
+}
+.lu-science-item span {
+  font: 500 12px var(--font-mono);
+  color: var(--orbit-accent);
+}
+
+/* Mission Spotlight Strip */
+.lu-mission-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.lu-mission-card {
+  padding: 16px;
+  border: 1px solid var(--orbit-border);
+  border-radius: 12px;
+  background: var(--orbit-bg-2);
+  text-align: left;
+  display: grid;
+  gap: 8px;
+  transition: transform var(--dur-fast) var(--ease-cosmic), border-color var(--dur-fast);
+}
+.lu-mission-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--orbit-border-accent);
+}
+.lu-mission-card small {
+  font: 500 9px var(--font-mono);
+  letter-spacing: 0.16em;
+  color: var(--lu-aurora);
+}
+.lu-mission-card strong {
+  font: 600 16px var(--font-display);
+  color: var(--orbit-text);
+}
+.lu-mission-card p {
+  margin: 0;
+  font: 400 12px/1.5 var(--font-sans);
+  color: var(--orbit-text-2);
+}
+
+/* Observatory Footer */
+.lu-footer {
+  margin-top: 10px;
+  padding: 26px 0 12px;
+  border-top: 1px solid var(--orbit-border);
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+.lu-footer-brand strong {
+  font: 700 15px var(--font-display);
+  letter-spacing: 0.22em;
+  color: var(--orbit-text);
+}
+.lu-footer-brand p {
+  margin: 8px 0 0;
+  max-width: 380px;
+  font: 400 12px/1.65 var(--font-sans);
+  color: var(--orbit-text-2);
+}
+.lu-footer-col h4 {
+  margin: 0 0 10px;
+  font: 500 10px var(--font-mono);
+  letter-spacing: 0.18em;
+  color: var(--orbit-accent);
+}
+.lu-footer-links {
+  display: grid;
+  gap: 6px;
+}
+.lu-footer-links button,
+.lu-footer-links a {
+  justify-self: start;
+  border: 0;
+  background: transparent;
+  padding: 2px 0;
+  color: var(--orbit-text-2);
+  font: 400 12px var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+.lu-footer-links button:hover,
+.lu-footer-links a:hover {
+  color: var(--orbit-accent);
+}
+
+/* ==========================================================================
+   DESTINATION & PROFILE UPGRADES
+   ========================================================================== */
+.panel {
+  border-color: var(--orbit-border);
+  background: linear-gradient(155deg, rgba(16, 26, 48, 0.88), rgba(5, 7, 13, 0.84));
+  box-shadow: var(--lu-shadow-elevated);
+}
+body.orbit-light .panel {
+  background: var(--orbit-bg-2);
+}
+.panel-head {
+  background: linear-gradient(120deg, rgba(71, 123, 255, 0.1), rgba(100, 221, 245, 0.08), rgba(146, 117, 245, 0.08));
+}
+.profile-stage {
+  animation: luStellarReveal 260ms var(--ease-cosmic) both;
+}
+
+.mission-timeline li {
+  position: relative;
+  transition: transform var(--dur-fast) var(--ease-cosmic), border-color var(--dur-fast);
+}
+.mission-timeline li:hover {
+  transform: translateX(3px);
+}
+
+.research-card,
+.discover-card,
+.exo-card,
+.nebula-card,
+.event-card {
+  transition: transform var(--dur-med) var(--ease-cosmic), border-color var(--dur-fast), box-shadow var(--dur-med);
+}
+.research-card:hover,
+.discover-card:hover,
+.exo-card:hover,
+.nebula-card:hover,
+.event-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--orbit-border-accent);
+  box-shadow: var(--lu-shadow-elevated);
+}
+
+@media (max-width: 1024px) {
+  .lu-dest-tile,
+  .lu-dest-tile.featured { grid-column: span 6; }
+  .lu-spotlight-grid { grid-template-columns: 1fr; }
+  .lu-mission-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .landing-screen { padding: 78px 14px 36px; }
+  .lu-dest-tile,
+  .lu-dest-tile.featured { grid-column: span 12; }
+  .lu-mission-strip { grid-template-columns: 1fr; }
+  .lu-footer { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lu-stellar-reveal,
+  .orbit-reveal.orbit-in-view,
+  .lu-nebula-drift,
+  .lu-orbital-motion,
+  .lu-flash-active,
+  .lu-constellation-draw,
+  .lu-quantum-pulse,
+  .landing-dot,
+  .dest-dot,
+  .live-dot,
+  .lu-aurora,
+  .lu-telescope-focus,
+  .bh-photon-ring,
+  .profile-stage {
+    animation: none !important;
+  }
+  .lu-portal,
+  .lu-gravity-pull,
+  .lu-dest-tile,
+  .lu-science-item,
+  .lu-mission-card,
+  .tool-btn,
+  .top-btn,
+  .page-close,
+  .landing-cta,
+  .landing-secondary {
+    transition: none !important;
+  }
+}
