@@ -10,10 +10,14 @@ import {createPlanetarium} from '../planetarium/planetarium.js';
 import {createOrbitMotionEngine} from '../motion/orbit-motion.js';
 import {createObservatoryStore} from '../core/store.js';
 import {createSearchIndex} from '../core/search.js';
+<<<<<<< HEAD
 import {buildCatalog, buildRelationshipGraph} from '../core/catalog.js';
 import {getObjectProfile} from '../core/profiles.js';
 import {renderBreadcrumbs, renderRelatedTopics} from '../ui/components.js';
 import {createObjectProfileView} from '../ui/object-profile.js';
+=======
+import {buildCatalog} from '../core/catalog.js';
+>>>>>>> origin/main
 import {createNavigation} from './navigation.js';
 import {createScheduler} from '../core/scheduler.js';
 import {createEarthPage} from '../earth/earth-page.js';
@@ -21,7 +25,11 @@ const $=id=>document.getElementById(id);
 const motionEngine=createOrbitMotionEngine();
 const observatoryStore=createObservatoryStore();
 const scheduler=createScheduler();
+<<<<<<< HEAD
 let navigation=null,earthPage=null,inlineProfile=null,modalProfile=null;
+=======
+let navigation=null,earthPage=null;
+>>>>>>> origin/main
 function applyOrbitTheme(theme,persist=false){
  const light=theme==='light';
  document.body.classList.toggle('orbit-light',light);
@@ -387,6 +395,7 @@ $('panelCompareBtn')?.addEventListener('click',()=>{
  }
  openPage('compare');
 });
+<<<<<<< HEAD
 /* ORBIT next-generation navigation: eleven destinations, object search and recents. */
 const catalog=buildCatalog();
 const catalogById=new Map(catalog.map(entry=>[entry.id,entry]));
@@ -394,6 +403,10 @@ const relationshipGraph=buildRelationshipGraph(catalog);
 const searchIndex=createSearchIndex(catalog);
 const navButtons=[...document.querySelectorAll('[data-page]:not(.dest-item)')];
 function openPage(which){const active=!!which&&which!=='explore';syncNavigation(which);if(active)dismissLanding(null);isOverlayOpen=active;if(!active)clock.start();earthPage?.setOpen(which==='earth');scheduler.wake();motionEngine.setSectionAtmosphere(which||'explore');document.querySelectorAll('.page-overlay').forEach(p=>{const visible=active&&p.id===which+'Page';p.classList.toggle('open',visible);p.setAttribute('aria-hidden',String(!visible));});document.querySelector('.ui').classList.toggle('page-mode',active);navButtons.forEach(b=>{const selected=b.dataset.page===(which||'explore');b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));});if(which==='sky')drawSkyChart();if(which==='compare')renderPlanetComparison();renderPageContextBar(which);if(which==='history'||which==='research'||which==='compare'||which==='discover'||which==='missions')soundEffect('history');const pageTrack={explore:'solar',compare:'solar',history:'chronicle',sky:'planetarium',research:'galaxy'}[which||'explore'];const activePageTrack=which==='discover'?'galaxy':pageTrack;if(activePageTrack&&soundtracks[activePageTrack]&&musicTimer&&activeTrack!==activePageTrack){stopMusicTrack();activeTrack=activePageTrack;musicTimer=setInterval(soundtrackPulse,soundtracks[activeTrack].interval);soundtrackPulse();updateTrackUI();}}
+=======
+const navButtons=[...document.querySelectorAll('[data-page]:not(.dest-item)')];
+function openPage(which){const active=!!which&&which!=='explore';syncNavigation(which);if(active)dismissLanding(null);isOverlayOpen=active;if(!active)clock.start();earthPage?.setOpen(which==='earth');scheduler.wake();motionEngine.setSectionAtmosphere(which||'explore');document.querySelectorAll('.page-overlay').forEach(p=>{const visible=active&&p.id===which+'Page';p.classList.toggle('open',visible);p.setAttribute('aria-hidden',String(!visible));});document.querySelector('.ui').classList.toggle('page-mode',active);navButtons.forEach(b=>{const selected=b.dataset.page===(which||'explore');b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));});if(which==='sky')drawSkyChart();if(which==='compare')renderPlanetComparison();if(which==='history'||which==='research'||which==='compare'||which==='discover'||which==='missions')soundEffect('history');const pageTrack={explore:'solar',compare:'solar',history:'chronicle',sky:'planetarium',research:'galaxy'}[which||'explore'];const activePageTrack=which==='discover'?'galaxy':pageTrack;if(activePageTrack&&soundtracks[activePageTrack]&&musicTimer&&activeTrack!==activePageTrack){stopMusicTrack();activeTrack=activePageTrack;musicTimer=setInterval(soundtrackPulse,soundtracks[activeTrack].interval);soundtrackPulse();updateTrackUI();}}
+>>>>>>> origin/main
 
 const missionProfiles={
  voyager1:{name:'Voyager 1',destination:'INTERSTELLAR SPACE',status:'INTERSTELLAR · DATA INTERRUPTION',summary:'Launched in 1977, Voyager 1 used gravity assists at Jupiter and Saturn before continuing outward. It crossed the heliopause in 2012 and reached one light-day from Earth on 18 November 2026. NASA reported that science and engineering data transmission stopped on 14 November; engineers are investigating while the spacecraft continues transmitting a carrier signal.',launch:'05 SEP 1977',agency:'NASA',distance:'Interstellar mission',link:'https://science.nasa.gov/mission/voyager/',objectives:['Study the giant planets and their moons during close flybys.','Measure magnetic fields, energetic particles and plasma beyond the heliosphere.','Carry the Golden Record as a message from Earth.'],milestones:[['05 SEP 1977','Launch from Cape Canaveral'],['05 MAR 1979','Jupiter closest approach'],['12 NOV 1980','Saturn closest approach'],['25 AUG 2012','Crossed the heliopause into interstellar space'],['18 NOV 2026','Reached one light-day from Earth']],note:'One light-day is a distance of about 25.9 billion kilometres, not a travel time. As of 19 November 2026, NASA had not received science or engineering data since 14 November and was investigating the interruption.'},
@@ -417,6 +430,13 @@ renderMission();
 
 function closePages(){openPage(null)}
 navButtons.forEach(b=>b.addEventListener('click',()=>openPage(b.dataset.page)));
+<<<<<<< HEAD
+=======
+/* ORBIT next-generation navigation: eleven destinations, object search and recents. */
+const catalog=buildCatalog();
+const catalogById=new Map(catalog.map(entry=>[entry.id,entry]));
+const searchIndex=createSearchIndex(catalog);
+>>>>>>> origin/main
 const destPages={solar:'explore',earth:'earth',sky:'sky',deep:'discover',missions:'missions',history:'history',compare:'compare',research:'research',discover:'discover'};
 let pendingDiscoverDest=null;
 function syncNavigation(which){
@@ -462,6 +482,7 @@ navigation=createNavigation({index:searchIndex,byId:id=>catalogById.get(id),getR
 navigation.setActive(document.body.classList.contains('landing-active')?'home':'solar');
 earthPage=createEarthPage({scheduler,textureBase,store:observatoryStore,toast});
 
+<<<<<<< HEAD
 function navigateTopic(targetOrAction){
  if(!targetOrAction)return;
  closeObjectProfile();
@@ -583,6 +604,8 @@ $('objectProfileModal')?.addEventListener('click',(e)=>{if(e.target===$('objectP
  });
 }
 
+=======
+>>>>>>> origin/main
 document.querySelectorAll('[data-close-page]').forEach(b=>b.addEventListener('click',closePages));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('objectProfileModal')?.classList.contains('open'))closeObjectProfile();else closePages();}});
 // Add subtle instrument HUD effects without obstructing 3D selection.

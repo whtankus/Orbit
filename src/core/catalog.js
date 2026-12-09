@@ -1,10 +1,19 @@
 /**
+<<<<<<< HEAD
  * Searchable catalogue and bidirectional relationship graph of ORBIT destinations,
  * celestial objects, missions, and scientific concepts.
  *
  * action types: page (open an overlay, optional anchor id), body (select a
  * Solar System body), mission (open a mission profile), profile (open the
  * 6-tab educational profile modal).
+=======
+ * Searchable catalogue of ORBIT destinations and objects. Names and routing
+ * only: no astronomical measurements live here, so nothing can drift from the
+ * sourced data shown on the destination pages.
+ *
+ * action types: page (open an overlay, optional anchor id), body (select a
+ * Solar System body), mission (open a mission profile).
+>>>>>>> origin/main
  */
 export const DESTINATIONS = [
   { id: 'home', title: 'Home', kind: 'Destination', hint: 'Return to the opening view', action: { type: 'home' } },
@@ -51,6 +60,7 @@ const DEEP_SKY = [
   ['Black hole observatory', 'Black hole', 'blackHoleHeading', ['black holes', 'event horizon']]
 ];
 
+<<<<<<< HEAD
 const CONCEPTS = [
   ['orbital-mechanics', 'Orbital Mechanics', 'compare', null, ['kepler', 'gravity', 'orbits', 'eccentricity']],
   ['planetary-geology', 'Planetary Geology', 'compare', null, ['volcanoes', 'tectonics', 'craters', 'geological history']],
@@ -121,6 +131,8 @@ export const RELATIONSHIP_EDGES = [
   ['deep:TRAPPIST-1e', 'concept:astrobiology', 'HABITABLE ZONE', 'EXOPLANET TARGET', 'concept']
 ];
 
+=======
+>>>>>>> origin/main
 export function buildCatalog() {
   const entries = DESTINATIONS.map((d) => ({ ...d, id: `dest:${d.id}` }));
   for (const name of PLANETS) {
@@ -135,6 +147,7 @@ export function buildCatalog() {
   for (const [title, kind, anchor, aliases] of DEEP_SKY) {
     entries.push({ id: `deep:${title}`, title, kind, aliases, action: { type: 'page', page: 'discover', anchor } });
   }
+<<<<<<< HEAD
   for (const [slug, title, page, anchor, aliases] of CONCEPTS) {
     entries.push({
       id: `concept:${slug}`,
@@ -178,3 +191,7 @@ export function buildRelationshipGraph(entries = buildCatalog(), edges = RELATIO
     }
   };
 }
+=======
+  return entries;
+}
+>>>>>>> origin/main
