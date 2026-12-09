@@ -376,6 +376,17 @@ function dismissLanding(targetPage=null){
 }
 $('exploreObservatoryBtn')?.addEventListener('click',()=>dismissLanding());
 document.querySelectorAll('[data-landing-page]').forEach(btn=>btn.addEventListener('click',()=>dismissLanding(btn.dataset.landingPage)));
+document.querySelectorAll('[data-landing-profile]').forEach(btn=>btn.addEventListener('click',()=>{
+ const id=btn.dataset.landingProfile;
+ dismissLanding(id.startsWith('body:')?'explore':null);
+ if(id.startsWith('body:')){selectBody(id.slice(5),true);}
+ openObjectProfile(id);
+}));
+document.querySelectorAll('[data-landing-topic]').forEach(btn=>btn.addEventListener('click',()=>{
+ const entry=catalogById.get(btn.dataset.landingTopic);
+ if(entry){dismissLanding(null);openCatalogEntry(entry);}
+}));
+motionEngine.attachMagneticButtons('.lu-btn-magnetic');
 $('brandHomeBtn')?.addEventListener('click',()=>{dismissLanding();if(isOverlayOpen)closePages();else resetView();});
 $('panelToggleBtn')?.addEventListener('click',()=>{document.body.classList.add('panel-collapsed');soundEffect('toggle');});
 $('panelReopenBtn')?.addEventListener('click',()=>{document.body.classList.remove('panel-collapsed');soundEffect('toggle');});
@@ -393,7 +404,14 @@ const catalogById=new Map(catalog.map(entry=>[entry.id,entry]));
 const relationshipGraph=buildRelationshipGraph(catalog);
 const searchIndex=createSearchIndex(catalog);
 const navButtons=[...document.querySelectorAll('[data-page]:not(.dest-item)')];
-function openPage(which){const active=!!which&&which!=='explore';syncNavigation(which);if(active)dismissLanding(null);isOverlayOpen=active;if(!active)clock.start();earthPage?.setOpen(which==='earth');scheduler.wake();motionEngine.setSectionAtmosphere(which||'explore');document.querySelectorAll('.page-overlay').forEach(p=>{const visible=active&&p.id===which+'Page';p.classList.toggle('open',visible);p.setAttribute('aria-hidden',String(!visible));});document.querySelector('.ui').classList.toggle('page-mode',active);navButtons.forEach(b=>{const selected=b.dataset.page===(which||'explore');b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));});if(which==='sky')drawSkyChart();if(which==='compare')renderPlanetComparison();renderPageContextBar(which);if(which==='history'||which==='research'||which==='compare'||which==='discover'||which==='missions')soundEffect('history');const pageTrack={explore:'solar',compare:'solar',history:'chronicle',sky:'planetarium',research:'galaxy'}[which||'explore'];const activePageTrack=which==='discover'?'galaxy':pageTrack;if(activePageTrack&&soundtracks[activePageTrack]&&musicTimer&&activeTrack!==activePageTrack){stopMusicTrack();activeTrack=activePageTrack;musicTimer=setInterval(soundtrackPulse,soundtracks[activeTrack].interval);soundtrackPulse();updateTrackUI();}}
+function triggerCosmicPortal(){
+ const portal=$('cosmicPortal');
+ if(!portal||motionEngine.isReduced())return;
+ portal.classList.add('active');
+ clearTimeout(triggerCosmicPortal.timer);
+ triggerCosmicPortal.timer=setTimeout(()=>portal.classList.remove('active'),260);
+}
+function openPage(which){const active=!!which&&which!=='explore';if(active)triggerCosmicPortal();syncNavigation(which);if(active)dismissLanding(null);isOverlayOpen=active;if(!active)clock.start();earthPage?.setOpen(which==='earth');scheduler.wake();motionEngine.setSectionAtmosphere(which||'explore');document.querySelectorAll('.page-overlay').forEach(p=>{const visible=active&&p.id===which+'Page';p.classList.toggle('open',visible);p.setAttribute('aria-hidden',String(!visible));});document.querySelector('.ui').classList.toggle('page-mode',active);navButtons.forEach(b=>{const selected=b.dataset.page===(which||'explore');b.classList.toggle('active',selected);b.setAttribute('aria-pressed',String(selected));});if(which==='sky')drawSkyChart();if(which==='compare')renderPlanetComparison();renderPageContextBar(which);if(which==='history'||which==='research'||which==='compare'||which==='discover'||which==='missions')soundEffect('history');const pageTrack={explore:'solar',compare:'solar',history:'chronicle',sky:'planetarium',research:'galaxy'}[which||'explore'];const activePageTrack=which==='discover'?'galaxy':pageTrack;if(activePageTrack&&soundtracks[activePageTrack]&&musicTimer&&activeTrack!==activePageTrack){stopMusicTrack();activeTrack=activePageTrack;musicTimer=setInterval(soundtrackPulse,soundtracks[activeTrack].interval);soundtrackPulse();updateTrackUI();}}
 
 const missionProfiles={
  voyager1:{name:'Voyager 1',destination:'INTERSTELLAR SPACE',status:'INTERSTELLAR · DATA INTERRUPTION',summary:'Launched in 1977, Voyager 1 used gravity assists at Jupiter and Saturn before continuing outward. It crossed the heliopause in 2012 and reached one light-day from Earth on 18 November 2026. NASA reported that science and engineering data transmission stopped on 14 November; engineers are investigating while the spacecraft continues transmitting a carrier signal.',launch:'05 SEP 1977',agency:'NASA',distance:'Interstellar mission',link:'https://science.nasa.gov/mission/voyager/',objectives:['Study the giant planets and their moons during close flybys.','Measure magnetic fields, energetic particles and plasma beyond the heliosphere.','Carry the Golden Record as a message from Earth.'],milestones:[['05 SEP 1977','Launch from Cape Canaveral'],['05 MAR 1979','Jupiter closest approach'],['12 NOV 1980','Saturn closest approach'],['25 AUG 2012','Crossed the heliopause into interstellar space'],['18 NOV 2026','Reached one light-day from Earth']],note:'One light-day is a distance of about 25.9 billion kilometres, not a travel time. As of 19 November 2026, NASA had not received science or engineering data since 14 November and was investigating the interruption.'},
@@ -486,6 +504,12 @@ function renderPageContextBar(which){
  const pageEl=$(which+'Page');
  const shell=pageEl?.querySelector('.page-shell');
  if(!shell)return;
+ if(!shell.querySelector('.lu-scroll-progress')){
+  const prog=document.createElement('div');
+  prog.className='lu-scroll-progress';
+  prog.setAttribute('aria-hidden','true');
+  shell.prepend(prog);
+ }
  let bar=shell.querySelector('.page-context-bar');
  if(!bar){
   bar=document.createElement('div');

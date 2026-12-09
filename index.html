@@ -8,9 +8,10 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./styles.css">
 <link rel="stylesheet" href="./src/styles/next.css">
+<link rel="stylesheet" href="./src/styles/living-universe.css">
 </head>
 <body class="orbit-dark landing-active">
-<div id="space" aria-label="Interactive three-dimensional solar system"></div><div class="vignette"></div><div class="grain"></div>
+<div id="space" aria-label="Interactive three-dimensional solar system"></div><div class="vignette"></div><div class="grain"></div><div class="lu-portal" id="cosmicPortal" aria-hidden="true"></div>
 <div class="loading" id="loading"><div class="load-inner"><div class="load-brand"><span class="load-mark">O</span><span>ORBIT <small>DEEP SPACE NETWORK</small></span></div><div class="load-visual"><i></i><b></b><em></em><span></span></div><div class="load-title">INITIALIZING OBSERVATORY</div><div class="load-subtitle">CALIBRATING CELESTIAL INSTRUMENTS</div><div class="load-track"><span></span></div><div class="load-status">RENDER ENGINE&nbsp; · &nbsp;STARFIELD&nbsp; · &nbsp;PLANETARY SYSTEMS</div></div></div>
 <div class="ui">
 <header class="top"><button class="brand" id="brandHomeBtn" type="button" aria-label="ORBIT home"><div class="mark"></div><div><div class="brand-name">ORBIT</div><div class="brand-sub">SPACE OBSERVATORY</div></div></button><div class="top-right"><div class="dest-switch" id="destSwitch"><button class="dest-trigger" id="destTrigger" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="destPanel"><span class="dest-dot" aria-hidden="true"></span><span class="dest-label"><small>EXPLORE</small><b id="destCurrent">SOLAR SYSTEM</b></span><span class="dest-caret" aria-hidden="true">▾</span></button><div class="dest-panel" id="destPanel" role="dialog" aria-label="ORBIT destinations" hidden><label class="dest-search"><span class="sr-only">Search destinations and astronomical objects</span><input id="destSearch" type="search" placeholder="Search planets, missions, galaxies…" autocomplete="off" spellcheck="false"><kbd aria-hidden="true">/</kbd></label><div class="dest-results" id="destResults" role="listbox" aria-label="Search results" hidden></div><div class="dest-list" id="destList"><button class="dest-item" type="button" data-dest="home" data-label="HOME"><span class="dest-num">01</span><span class="dest-text"><b>Home</b><small>Return to the opening view</small></span></button><button class="dest-item" type="button" data-dest="solar" data-label="SOLAR SYSTEM" data-page="explore"><span class="dest-num">02</span><span class="dest-text"><b>Solar System</b><small>Interactive 3D Sun and planets</small></span></button><button class="dest-item" type="button" data-dest="earth" data-label="EARTH" data-page="earth" aria-controls="earthPage"><span class="dest-num">03</span><span class="dest-text"><b>Earth</b><small>Day, night, clouds and the Moon</small></span></button><button class="dest-item" type="button" data-dest="sky" data-label="NIGHT SKY" data-page="sky" aria-controls="skyPage"><span class="dest-num">04</span><span class="dest-text"><b>Night Sky</b><small>Planetarium for your place and time</small></span></button><button class="dest-item" type="button" data-dest="deep" data-label="DEEP SPACE" data-page="discover" aria-controls="discoverPage"><span class="dest-num">05</span><span class="dest-text"><b>Deep Space</b><small>Exoplanets, nebulae, black holes</small></span></button><button class="dest-item" type="button" data-dest="missions" data-label="MISSIONS" data-page="missions" aria-controls="missionsPage"><span class="dest-num">06</span><span class="dest-text"><b>Missions</b><small>Robotic explorers and observatories</small></span></button><button class="dest-item" type="button" data-dest="history" data-label="COSMIC HISTORY" data-page="history" aria-controls="historyPage"><span class="dest-num">07</span><span class="dest-text"><b>Cosmic History</b><small>From the early Universe to today</small></span></button><button class="dest-item" type="button" data-dest="compare" data-label="COMPARE" data-page="compare" aria-controls="comparePage"><span class="dest-num">08</span><span class="dest-text"><b>Compare</b><small>Planets side by side</small></span></button><button class="dest-item" type="button" data-dest="research" data-label="RESEARCH" data-page="research" aria-controls="researchPage"><span class="dest-num">09</span><span class="dest-text"><b>Research</b><small>NASA, JPL and IAU references</small></span></button><button class="dest-item" type="button" data-dest="discover" data-label="DISCOVER" data-page="discover" aria-controls="discoverPage"><span class="dest-num">10</span><span class="dest-text"><b>Discover</b><small>Featured finds and your saved objects</small></span></button><button class="dest-item" type="button" data-dest="sound" data-label="SOUND STUDIO"><span class="dest-num">11</span><span class="dest-text"><b>Sound Studio</b><small>Original generative soundtracks</small></span></button></div><div class="dest-recents" id="destRecents" hidden><small>RECENTLY VIEWED</small><div id="destRecentList"></div></div></div></div><div class="status"><i></i>JPL APPROX EPHEMERIS</div><div class="sound-wrap"><button class="top-btn theme-toggle" id="themeToggle" type="button" aria-label="Switch to light theme" aria-pressed="true"><span class="theme-indicator" aria-hidden="true"></span><span id="themeToggleLabel">LIGHT THEME</span></button>
@@ -28,7 +29,7 @@
 <button class="sound-track" type="button" data-track="planetarium" aria-pressed="false"><span class="track-art track-art-planetarium"><i></i><i></i><i></i></span><span class="track-copy"><strong>Stellar Night</strong><small>Quiet celestial pulse · 72 BPM</small></span><span class="track-check">06</span></button>
 </div>
 <div class="soundtrack-now"><div><small>NOW SELECTED</small><strong id="musicTrackName">EVENT HORIZON</strong></div><span id="musicTrackState">READY TO PLAY</span></div>
-<div class="soundtrack-controls"><button id="musicPlayBtn" class="tool-btn advanced" type="button">▶ &nbsp; PLAY SOUNDTRACK</button><button id="musicStopBtn" class="tool-btn" type="button">STOP</button></div>
+<div class="soundtrack-controls"><button id="musicPlayBtn" class="tool-btn advanced lu-btn-nebula" type="button">▶ &nbsp; PLAY SOUNDTRACK</button><button id="musicStopBtn" class="tool-btn" type="button">STOP</button></div>
 <label for="musicVolume">SOUNDTRACK LEVEL <output id="musicVolumeValue">42%</output></label>
 <input id="musicVolume" type="range" min="0" max="100" value="42">
 <div class="sound-studio-divider"></div>
@@ -38,21 +39,23 @@
 <label class="mix-check"><input id="effectsCheck" type="checkbox" checked> INTERACTION EFFECTS</label>
 <div class="mixer-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <p class="sound-mixer-note">Original synthesized soundtrack. Audio begins only after you press play. Sound effects can be disabled independently.</p>
-</div></div><button class="top-btn command-launch" id="commandOpen">⌘&nbsp; COMMAND DECK</button><button class="top-btn" id="helpBtn">HOW TO EXPLORE&nbsp; ↗</button></div></header>
+</div></div><button class="top-btn command-launch lu-btn-orbit" id="commandOpen">⌘&nbsp; COMMAND DECK</button><button class="top-btn lu-btn-stellar" id="helpBtn">HOW TO EXPLORE&nbsp; ↗</button></div></header>
 <section class="landing-screen" id="landingScreen" aria-label="Welcome to ORBIT Space Observatory">
-<div class="landing-content">
-<div class="landing-eyebrow"><span class="landing-dot" aria-hidden="true"></span>DEEP SPACE OBSERVATORY · J2000 ECLIPTIC EPHEMERIS</div>
+<div class="landing-universe-shell">
+<div class="landing-content lu-stellar-reveal">
+<div class="landing-eyebrow"><span class="landing-dot" aria-hidden="true"></span>ORBIT — THE LIVING UNIVERSE · J2000 ECLIPTIC EPHEMERIS</div>
 <h1 class="landing-title">Observe the universe<br>in real-time motion.</h1>
-<p class="landing-lead">An interactive astronomy platform uniting a real-time 3D Solar System, a 9,000-star horizon planetarium, deep-sky discoveries, cosmic history, and robotic mission archives.</p>
+<p class="landing-lead">A neo-observatory learning platform uniting a real-time 3D Solar System, a 9,000-star horizon planetarium, Earth climate &amp; Moon geometry, deep-sky discoveries, cosmic history, and robotic mission archives.</p>
 <div class="landing-actions">
-<button class="landing-cta" id="exploreObservatoryBtn" type="button">EXPLORE OBSERVATORY <span aria-hidden="true">→</span></button>
-<button class="landing-secondary" type="button" data-landing-page="sky">OPEN NIGHT SKY</button>
+<button class="landing-cta lu-btn-launch lu-btn-magnetic" id="exploreObservatoryBtn" type="button">EXPLORE OBSERVATORY <span aria-hidden="true">→</span></button>
+<button class="landing-secondary lu-btn-orbit" type="button" data-landing-page="sky">OPEN NIGHT SKY</button>
 </div>
 <div class="landing-quick-nav" aria-label="Direct observatory sections">
-<button type="button" data-landing-page="discover">Universe Explorer</button>
-<button type="button" data-landing-page="history">Cosmic History</button>
-<button type="button" data-landing-page="missions">Space Missions</button>
-<button type="button" data-landing-page="research">Research Library</button>
+<button class="lu-btn-stellar" type="button" data-landing-page="earth">Earth Observatory</button>
+<button class="lu-btn-stellar" type="button" data-landing-page="discover">Deep Space</button>
+<button class="lu-btn-stellar" type="button" data-landing-page="history">Cosmic History</button>
+<button class="lu-btn-stellar" type="button" data-landing-page="missions">Space Missions</button>
+<button class="lu-btn-stellar" type="button" data-landing-page="research">Research Library</button>
 </div>
 <div class="landing-metrics">
 <div class="landing-metric"><strong>4.6B YRS</strong><span>SOLAR SYSTEM AGE</span></div>
@@ -61,10 +64,137 @@
 <div class="landing-metric"><strong>13.8B YRS</strong><span>COSMIC TIMELINE</span></div>
 </div>
 </div>
+
+<section class="lu-home-section" aria-labelledby="homeDestHeading">
+<div class="lu-section-head">
+<div><div class="page-kicker">01 / FEATURED DESTINATIONS</div><h2 id="homeDestHeading">Enter any region of the observatory.</h2></div>
+<p>Every destination connects directly to educational object profiles, scientific concepts, and comparative laboratories.</p>
+</div>
+<div class="lu-dest-mosaic">
+<button class="lu-dest-tile featured" type="button" data-landing-page="explore">
+<div><small>SOLAR SYSTEM · 3D EPHEMERIS</small><h3>Planetary Orrery &amp; 6-Tab Profiles</h3></div>
+<p>Inspect realistic worlds, internal structures, orbital mechanics, and interactive quizzes in real-time 3D.</p>
+<div class="lu-dest-tile-foot"><span>JPL APPROX · 1800–2050</span><span>ENTER ↗</span></div>
+</button>
+<button class="lu-dest-tile featured" type="button" data-landing-page="earth">
+<div><small>EARTH SCIENCE OBSERVATORY</small><h3>Day, Night, Seasons &amp; Lunar Geometry</h3></div>
+<p>Explore subsolar illumination, atmospheric layers, and real-time Moon phase elongation.</p>
+<div class="lu-dest-tile-foot"><span>NASA BLUE MARBLE + VIIRS</span><span>ENTER ↗</span></div>
+</button>
+<button class="lu-dest-tile" type="button" data-landing-page="sky">
+<div><small>HORIZON PLANETARIUM</small><h3>9,000+ Measured Stars</h3></div>
+<p>Project all 88 IAU constellations for your latitude, longitude, and date.</p>
+<div class="lu-dest-tile-foot"><span>HIPPARCOS CATALOGUE</span><span>ENTER ↗</span></div>
+</button>
+<button class="lu-dest-tile" type="button" data-landing-page="discover">
+<div><small>DEEP SPACE &amp; SCALE</small><h3>Nebulae, Exoplanets &amp; Black Holes</h3></div>
+<p>Experiment with black hole spin, cosmic scale steps, and JWST exoplanet targets.</p>
+<div class="lu-dest-tile-foot"><span>INTERACTIVE LABS</span><span>ENTER ↗</span></div>
+</button>
+<button class="lu-dest-tile" type="button" data-landing-page="history">
+<div><small>DEEP TIME CHRONICLE</small><h3>13.8 Billion Years of Cosmic History</h3></div>
+<p>Travel from the Big Bang afterglow through star birth, solar nebula collapse, and Earth.</p>
+<div class="lu-dest-tile-foot"><span>12 COSMIC ERAS</span><span>ENTER ↗</span></div>
+</button>
+</div>
+</section>
+
+<section class="lu-home-section" aria-labelledby="homeScienceHeading">
+<div class="lu-section-head">
+<div><div class="page-kicker">02 / COSMIC DISCOVERY &amp; FEATURED SCIENCE</div><h2 id="homeScienceHeading">Connect observations to underlying physics.</h2></div>
+<p>Follow reciprocal links between worlds, robotic missions, and core astrophysical principles.</p>
+</div>
+<div class="lu-spotlight-grid">
+<div class="lu-discovery-spotlight lu-aurora">
+<div>
+<div class="page-kicker">FEATURED OBJECT PROFILE</div>
+<h3>Mars &amp; Jezero Crater</h3>
+<p>Explore how Mars lost its global magnetic field, why Olympus Mons grew three times taller than Everest, and how Perseverance caches ancient river-delta cores.</p>
+</div>
+<div class="orbit-card-actions">
+<button class="tool-btn advanced lu-btn-launch" type="button" data-landing-profile="body:Mars">OPEN MARS 6-TAB PROFILE →</button>
+<button class="tool-btn lu-btn-stellar" type="button" data-landing-profile="deep:Pillars of Creation">PILLARS OF CREATION</button>
+</div>
+</div>
+<div class="lu-science-list">
+<button class="lu-science-item" type="button" data-landing-topic="concept:orbital-mechanics">
+<div><small>PHYSICS LAB</small><strong>Orbital Mechanics &amp; Kepler's Laws</strong></div>
+<span>EXPLORE ↗</span>
+</button>
+<button class="lu-science-item" type="button" data-landing-topic="concept:planetary-geology">
+<div><small>COMPARATIVE SCIENCE</small><strong>Planetary Geology &amp; Climate Evolution</strong></div>
+<span>EXPLORE ↗</span>
+</button>
+<button class="lu-science-item" type="button" data-landing-topic="concept:stellar-evolution">
+<div><small>ASTROPHYSICS</small><strong>Stellar Evolution &amp; Heavy Elements</strong></div>
+<span>EXPLORE ↗</span>
+</button>
+<button class="lu-science-item" type="button" data-landing-topic="concept:gravitational-physics">
+<div><small>RELATIVITY</small><strong>Gravity, Lensing &amp; Event Horizons</strong></div>
+<span>EXPLORE ↗</span>
+</button>
+</div>
+</div>
+</section>
+
+<section class="lu-home-section" aria-labelledby="homeMissionsHeading">
+<div class="lu-section-head">
+<div><div class="page-kicker">03 / MISSION SPOTLIGHT</div><h2 id="homeMissionsHeading">Robotic &amp; crewed explorers.</h2></div>
+<button class="tool-btn lu-btn-stellar" type="button" data-landing-page="missions">ALL MISSIONS ↗</button>
+</div>
+<div class="lu-mission-strip">
+<button class="lu-mission-card" type="button" data-landing-profile="mission:perseverance">
+<small>ACTIVE · MARS SURFACE</small>
+<strong>Mars 2020 · Perseverance</strong>
+<p>Sampling Jezero Crater's ancient lake delta for signs of past habitability.</p>
+</button>
+<button class="lu-mission-card" type="button" data-landing-profile="mission:jwst">
+<small>ACTIVE · SUN–EARTH L2</small>
+<strong>James Webb Telescope</strong>
+<p>Infrared spectroscopy of early galaxies and exoplanet atmospheres.</p>
+</button>
+<button class="lu-mission-card" type="button" data-landing-profile="mission:artemis">
+<small>COMPLETED · APRIL 2026</small>
+<strong>Artemis II</strong>
+<p>Crewed Orion lunar flyby validating deep-space life support and navigation.</p>
+</button>
+<button class="lu-mission-card" type="button" data-landing-profile="mission:voyager1">
+<small>INTERSTELLAR SPACE</small>
+<strong>Voyager 1</strong>
+<p>Sampling interstellar plasma beyond the heliopause at ~1 light-day from Earth.</p>
+</button>
+</div>
+</section>
+
+<footer class="lu-footer" aria-label="ORBIT observatory footer">
+<div class="lu-footer-brand">
+<strong>ORBIT OBSERVATORY</strong>
+<p>An interactive astronomy learning platform combining calculated JPL approximate ephemerides, Hipparcos star catalogues, and NASA/ESA/IAU scientific references.</p>
+</div>
+<div class="lu-footer-col">
+<h4>DESTINATIONS</h4>
+<div class="lu-footer-links">
+<button type="button" data-landing-page="explore">Solar System Explorer</button>
+<button type="button" data-landing-page="earth">Earth Science Observatory</button>
+<button type="button" data-landing-page="sky">Night Sky Planetarium</button>
+<button type="button" data-landing-page="compare">Planetary Comparison</button>
+</div>
+</div>
+<div class="lu-footer-col">
+<h4>SCIENTIFIC SOURCES</h4>
+<div class="lu-footer-links">
+<a href="https://ssd.jpl.nasa.gov/" target="_blank" rel="noopener noreferrer">NASA / JPL Solar System Dynamics ↗</a>
+<a href="https://science.nasa.gov/" target="_blank" rel="noopener noreferrer">NASA Science Missions ↗</a>
+<a href="https://www.iau.org/" target="_blank" rel="noopener noreferrer">International Astronomical Union ↗</a>
+<button type="button" data-landing-page="research">Open Research Library</button>
+</div>
+</div>
+</footer>
+</div>
 </section>
 <section class="hero"><div class="eyebrow">01 / SOLAR SYSTEM</div><h1>A universe<br>in motion.</h1><p>Travel through our Solar System. Observe worlds shaped by gravity, sunlight and deep time — rendered in interactive three-dimensional space.</p><div class="hero-meta"><div class="meta-item"><b>4.6B</b><small>YEARS OLD</small></div><div class="meta-item"><b>8</b><small>PLANETS</small></div><div class="meta-item"><b>1</b><small>STAR</small></div></div></section>
 <button class="tool-btn panel-reopen-btn" id="panelReopenBtn" type="button" aria-label="Show celestial profile panel">CELESTIAL PROFILE ↗</button>
-<aside class="panel" id="celestialPanel"><div class="panel-head"><span>CELESTIAL PROFILE</span><div class="panel-head-right"><div class="index" id="index">03 / 08</div><button class="panel-collapse-btn" id="panelToggleBtn" type="button" aria-label="Hide celestial profile panel" title="Hide panel">✕</button></div></div><div class="planet-art"><div class="planet-preview" id="planetPreview"></div></div><div class="panel-body"><div class="planet-kicker" id="planetType">TERRESTRIAL PLANET</div><h2 class="planet-title" id="planetName">Earth</h2><div class="profile-tabs-mount" id="panelProfileTabs"></div><div id="panelExploreCore"><p class="planet-desc" id="planetDesc">Our pale blue home, the only world currently known to support life.</p><div class="stats"><div class="stat"><small>DIAMETER</small><b id="diameter">12,742 km</b></div><div class="stat"><small>ORBITAL PERIOD</small><b id="year">365.25 days</b></div><div class="stat"><small>ROTATION</small><b id="day">23h 56m</b></div><div class="stat"><small>KNOWN MOONS</small><b id="moons">1</b></div><div class="stat"><small>DISTANCE FROM SUN</small><b id="distanceFromSun">0.989 AU</b></div><div class="stat"><small>ORBITAL SPEED</small><b id="orbitalSpeed">30.1 km/s</b></div></div><div class="fact"><strong>FIELD NOTE</strong><span id="fact">Earth's atmosphere scatters blue light, giving the planet its familiar colour.</span></div><div class="panel-actions"><button class="tool-btn advanced" id="panelCompareBtn" type="button">COMPARE WORLD →</button></div></div><div class="profile-shell" id="panelProfileContent"></div><div id="panelRelated"></div></div></aside>
+<aside class="panel" id="celestialPanel"><div class="panel-head"><span>CELESTIAL PROFILE</span><div class="panel-head-right"><div class="index" id="index">03 / 08</div><button class="panel-collapse-btn" id="panelToggleBtn" type="button" aria-label="Hide celestial profile panel" title="Hide panel">✕</button></div></div><div class="planet-art"><div class="planet-preview" id="planetPreview"></div></div><div class="panel-body"><div class="planet-kicker" id="planetType">TERRESTRIAL PLANET</div><h2 class="planet-title" id="planetName">Earth</h2><div class="profile-tabs-mount" id="panelProfileTabs"></div><div id="panelExploreCore"><p class="planet-desc" id="planetDesc">Our pale blue home, the only world currently known to support life.</p><div class="stats"><div class="stat"><small>DIAMETER</small><b id="diameter">12,742 km</b></div><div class="stat"><small>ORBITAL PERIOD</small><b id="year">365.25 days</b></div><div class="stat"><small>ROTATION</small><b id="day">23h 56m</b></div><div class="stat"><small>KNOWN MOONS</small><b id="moons">1</b></div><div class="stat"><small>DISTANCE FROM SUN</small><b id="distanceFromSun">0.989 AU</b></div><div class="stat"><small>ORBITAL SPEED</small><b id="orbitalSpeed">30.1 km/s</b></div></div><div class="fact"><strong>FIELD NOTE</strong><span id="fact">Earth's atmosphere scatters blue light, giving the planet its familiar colour.</span></div><div class="panel-actions"><button class="tool-btn advanced lu-btn-stellar" id="panelCompareBtn" type="button">COMPARE WORLD →</button></div></div><div class="profile-shell" id="panelProfileContent"></div><div id="panelRelated"></div></div></aside>
 <div class="hint">DRAG TO ORBIT&nbsp; · &nbsp;SCROLL TO ZOOM&nbsp; · &nbsp;SELECT A WORLD TO INSPECT</div><div class="corner">DISTANCES AND SIZES VISUALLY COMPRESSED<br>TEXTURES: SOLAR SYSTEM SCOPE · CC BY 4.0</div><div class="mobile-note">DRAG TO ROTATE · PINCH TO ZOOM</div>
 <div class="astro-timebar" id="astroTimebar" role="group" aria-label="Astronomical simulation date">
 <div class="astro-time-label"><span>EPHEMERIS DATE</span><b id="simulationDateLabel">LOADING DATE</b></div>
