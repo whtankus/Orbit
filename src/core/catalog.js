@@ -1,19 +1,10 @@
 /**
-<<<<<<< HEAD
  * Searchable catalogue and bidirectional relationship graph of ORBIT destinations,
  * celestial objects, missions, and scientific concepts.
  *
  * action types: page (open an overlay, optional anchor id), body (select a
  * Solar System body), mission (open a mission profile), profile (open the
  * 6-tab educational profile modal).
-=======
- * Searchable catalogue of ORBIT destinations and objects. Names and routing
- * only: no astronomical measurements live here, so nothing can drift from the
- * sourced data shown on the destination pages.
- *
- * action types: page (open an overlay, optional anchor id), body (select a
- * Solar System body), mission (open a mission profile).
->>>>>>> origin/main
  */
 export const DESTINATIONS = [
   { id: 'home', title: 'Home', kind: 'Destination', hint: 'Return to the opening view', action: { type: 'home' } },
@@ -60,7 +51,6 @@ const DEEP_SKY = [
   ['Black hole observatory', 'Black hole', 'blackHoleHeading', ['black holes', 'event horizon']]
 ];
 
-<<<<<<< HEAD
 const CONCEPTS = [
   ['orbital-mechanics', 'Orbital Mechanics', 'compare', null, ['kepler', 'gravity', 'orbits', 'eccentricity']],
   ['planetary-geology', 'Planetary Geology', 'compare', null, ['volcanoes', 'tectonics', 'craters', 'geological history']],
@@ -131,67 +121,3 @@ export const RELATIONSHIP_EDGES = [
   ['deep:TRAPPIST-1e', 'concept:astrobiology', 'HABITABLE ZONE', 'EXOPLANET TARGET', 'concept']
 ];
 
-=======
->>>>>>> origin/main
-export function buildCatalog() {
-  const entries = DESTINATIONS.map((d) => ({ ...d, id: `dest:${d.id}` }));
-  for (const name of PLANETS) {
-    entries.push({ id: `body:${name}`, title: name, kind: name === 'Sun' ? 'Star' : 'Planet', action: { type: 'body', name } });
-  }
-  for (const [key, title, aliases] of MISSIONS) {
-    entries.push({ id: `mission:${key}`, title, kind: 'Mission', aliases, action: { type: 'mission', key } });
-  }
-  for (const [title, aliases] of GALAXIES) {
-    entries.push({ id: `galaxy:${title}`, title, kind: 'Galaxy', aliases, action: { type: 'page', page: 'sky', anchor: 'deepSkyHeading' } });
-  }
-  for (const [title, kind, anchor, aliases] of DEEP_SKY) {
-    entries.push({ id: `deep:${title}`, title, kind, aliases, action: { type: 'page', page: 'discover', anchor } });
-  }
-<<<<<<< HEAD
-  for (const [slug, title, page, anchor, aliases] of CONCEPTS) {
-    entries.push({
-      id: `concept:${slug}`,
-      title,
-      kind: 'Concept',
-      aliases,
-      action: anchor ? { type: 'page', page, anchor } : { type: 'page', page }
-    });
-  }
-  return entries;
-}
-
-export function buildRelationshipGraph(entries = buildCatalog(), edges = RELATIONSHIP_EDGES) {
-  const byId = new Map(entries.map((e) => [e.id, e]));
-  const adj = new Map();
-
-  function addEdge(fromId, toId, label, type) {
-    const target = byId.get(toId);
-    if (!target || !byId.has(fromId) || fromId === toId) return;
-    if (!adj.has(fromId)) adj.set(fromId, []);
-    const list = adj.get(fromId);
-    if (!list.some((item) => item.target.id === toId)) {
-      list.push({ target, label, type });
-    }
-  }
-
-  for (const [fromId, toId, forwardLabel, reverseLabel, type = 'related'] of edges) {
-    addEdge(fromId, toId, forwardLabel, type);
-    addEdge(toId, fromId, reverseLabel, type);
-  }
-
-  return {
-    byId,
-    getRelated(id, limit = 6) {
-      return (adj.get(id) || []).slice(0, limit);
-    },
-    hasReciprocal(aId, bId) {
-      const aHasB = (adj.get(aId) || []).some((r) => r.target.id === bId);
-      const bHasA = (adj.get(bId) || []).some((r) => r.target.id === aId);
-      return aHasB && bHasA;
-    }
-  };
-}
-=======
-  return entries;
-}
->>>>>>> origin/main
